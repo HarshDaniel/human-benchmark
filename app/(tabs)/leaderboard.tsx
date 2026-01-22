@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Trophy, Medal, Award, Zap, Brain, Eye, Keyboard } from 'lucide-react-native';
 import { API_URL } from '../../constants/Config';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 
 interface LeaderboardEntry {
     rank: number;
@@ -22,6 +23,7 @@ const GAMES = [
 export default function LeaderboardScreen() {
     const [selectedGame, setSelectedGame] = useState(GAMES[0]);
     const { user } = useAuth();
+    const { colors, isDark } = useTheme();
 
     const { data: leaderboard, isLoading, error } = useQuery<LeaderboardEntry[]>({
         queryKey: ['leaderboard', selectedGame.id],
@@ -50,8 +52,8 @@ export default function LeaderboardScreen() {
                 return <Award size={24} color="#cd7f32" />;
             default:
                 return (
-                    <View style={styles.rankNumber}>
-                        <Text style={styles.rankNumberText}>{rank}</Text>
+                    <View style={[styles.rankNumber, { backgroundColor: colors.card }]}>
+                        <Text style={[styles.rankNumberText, { color: colors.textSecondary }]}>{rank}</Text>
                     </View>
                 );
         }
@@ -61,10 +63,22 @@ export default function LeaderboardScreen() {
         const isCurrentUser = item.username === user;
 
         return (
-            <View style={[styles.leaderboardItem, isCurrentUser && styles.currentUserItem]}>
+            <View style={[
+                styles.leaderboardItem,
+                { backgroundColor: colors.card },
+                isCurrentUser && {
+                    backgroundColor: colors.primary + '15',
+                    borderColor: colors.primary,
+                    borderWidth: 1
+                }
+            ]}>
                 <View style={styles.rankContainer}>{getRankIcon(item.rank)}</View>
                 <View style={styles.userInfo}>
-                    <Text style={[styles.username, isCurrentUser && styles.currentUserText]}>
+                    <Text style={[
+                        styles.username,
+                        { color: colors.text },
+                        isCurrentUser && { color: colors.primary }
+                    ]}>
                         {item.username}
                         {isCurrentUser && ' (You)'}
                     </Text>
@@ -75,10 +89,10 @@ export default function LeaderboardScreen() {
     };
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
             <View style={styles.header}>
                 <Trophy size={28} color="#fbbf24" />
-                <Text style={styles.title}>Leaderboards</Text>
+                <Text style={[styles.title, { color: colors.text }]}>Leaderboards</Text>
             </View>
 
             <View style={styles.gameSelector}>
@@ -87,17 +101,19 @@ export default function LeaderboardScreen() {
                         key={game.id}
                         style={[
                             styles.gameTab,
+                            { backgroundColor: colors.card },
                             selectedGame.id === game.id && { backgroundColor: game.color + '30', borderColor: game.color },
                         ]}
                         onPress={() => setSelectedGame(game)}
                     >
                         <game.icon
                             size={20}
-                            color={selectedGame.id === game.id ? game.color : '#64748b'}
+                            color={selectedGame.id === game.id ? game.color : colors.textSecondary}
                         />
                         <Text
                             style={[
                                 styles.gameTabText,
+                                { color: colors.textSecondary },
                                 selectedGame.id === game.id && { color: game.color },
                             ]}
                         >
@@ -111,11 +127,11 @@ export default function LeaderboardScreen() {
                 {isLoading ? (
                     <View style={styles.loadingContainer}>
                         <ActivityIndicator size="large" color={selectedGame.color} />
-                        <Text style={styles.loadingText}>Loading leaderboard...</Text>
+                        <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading leaderboard...</Text>
                     </View>
                 ) : error ? (
                     <View style={styles.errorContainer}>
-                        <Text style={styles.errorText}>Failed to load leaderboard</Text>
+                        <Text style={[styles.errorText, { color: colors.danger }]}>Failed to load leaderboard</Text>
                     </View>
                 ) : leaderboard && leaderboard.length > 0 ? (
                     <FlatList
@@ -127,9 +143,9 @@ export default function LeaderboardScreen() {
                     />
                 ) : (
                     <View style={styles.emptyContainer}>
-                        <selectedGame.icon size={48} color="#64748b" />
-                        <Text style={styles.emptyText}>No scores yet</Text>
-                        <Text style={styles.emptySubtext}>Be the first to play!</Text>
+                        <selectedGame.icon size={48} color={colors.textSecondary} />
+                        <Text style={[styles.emptyText, { color: colors.textSecondary }]}>No scores yet</Text>
+                        <Text style={[styles.emptySubtext, { color: colors.textSecondary }]}>Be the first to play!</Text>
                     </View>
                 )}
             </View>
@@ -140,7 +156,6 @@ export default function LeaderboardScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#0f172a',
     },
     header: {
         flexDirection: 'row',
@@ -152,7 +167,6 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 28,
         fontWeight: 'bold',
-        color: '#fff',
     },
     gameSelector: {
         flexDirection: 'row',
@@ -168,7 +182,6 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         paddingHorizontal: 8,
         borderRadius: 12,
-        backgroundColor: '#1e293b',
         borderWidth: 1,
         borderColor: 'transparent',
         gap: 4,
@@ -176,7 +189,6 @@ const styles = StyleSheet.create({
     gameTabText: {
         fontSize: 12,
         fontWeight: '600',
-        color: '#64748b',
     },
     content: {
         flex: 1,
@@ -189,7 +201,6 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     loadingText: {
-        color: '#64748b',
         fontSize: 16,
     },
     errorContainer: {
@@ -198,7 +209,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     errorText: {
-        color: '#ef4444',
         fontSize: 16,
     },
     emptyContainer: {
@@ -208,12 +218,10 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     emptyText: {
-        color: '#94a3b8',
         fontSize: 18,
         fontWeight: '600',
     },
     emptySubtext: {
-        color: '#64748b',
         fontSize: 14,
     },
     listContent: {
@@ -222,15 +230,9 @@ const styles = StyleSheet.create({
     leaderboardItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#1e293b',
         borderRadius: 12,
         padding: 16,
         marginBottom: 8,
-    },
-    currentUserItem: {
-        borderWidth: 1,
-        borderColor: '#3b82f6',
-        backgroundColor: 'rgba(59, 130, 246, 0.1)',
     },
     rankContainer: {
         width: 40,
@@ -240,12 +242,10 @@ const styles = StyleSheet.create({
         width: 28,
         height: 28,
         borderRadius: 14,
-        backgroundColor: '#334155',
         justifyContent: 'center',
         alignItems: 'center',
     },
     rankNumberText: {
-        color: '#94a3b8',
         fontSize: 14,
         fontWeight: 'bold',
     },
@@ -254,12 +254,8 @@ const styles = StyleSheet.create({
         marginLeft: 12,
     },
     username: {
-        color: '#fff',
         fontSize: 16,
         fontWeight: '600',
-    },
-    currentUserText: {
-        color: '#3b82f6',
     },
     score: {
         fontSize: 16,

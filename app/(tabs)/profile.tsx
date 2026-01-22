@@ -3,12 +3,14 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { useScores } from '../../context/ScoreContext';
-import { User, Mail, Calendar, Trophy, Edit2, Save, X, LogOut, Lock, ChevronDown, ChevronUp, Trash2 } from 'lucide-react-native';
+import { useTheme } from '../../context/ThemeContext';
+import { User, Mail, Calendar, Trophy, Edit2, Save, X, LogOut, Lock, ChevronDown, ChevronUp, Trash2, Moon, Sun, Monitor } from 'lucide-react-native';
 import { API_URL } from '../../constants/Config';
 
 export default function ProfileScreen() {
     const { user, signOut, getAuthHeaders } = useAuth();
     const { scores, highScores } = useScores();
+    const { themeMode, setThemeMode, colors, isDark } = useTheme();
     const [email, setEmail] = useState('');
     const [createdAt, setCreatedAt] = useState<number | null>(null);
     const [isEditing, setIsEditing] = useState(false);
@@ -180,121 +182,173 @@ export default function ProfileScreen() {
     const highScoreCount = Object.keys(highScores).length;
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
             <ScrollView contentContainerStyle={styles.content}>
-                <Text style={styles.title}>Profile</Text>
+                <Text style={[styles.title, { color: colors.text }]}>Profile</Text>
 
                 {/* Profile Card */}
-                <View style={styles.card}>
+                <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
                     <View style={styles.avatarContainer}>
-                        <View style={styles.avatar}>
-                            <User size={40} color="#3b82f6" />
+                        <View style={[styles.avatar, { backgroundColor: colors.iconBackground, borderColor: colors.primary }]}>
+                            <User size={40} color={colors.primary} />
                         </View>
                     </View>
 
                     <View style={styles.infoSection}>
                         <View style={styles.infoRow}>
-                            <User size={18} color="#94a3b8" />
+                            <User size={18} color={colors.textSecondary} />
                             <View style={styles.infoContent}>
-                                <Text style={styles.label}>Username</Text>
-                                <Text style={styles.value}>{user || 'Guest'}</Text>
+                                <Text style={[styles.label, { color: colors.textSecondary }]}>Username</Text>
+                                <Text style={[styles.value, { color: colors.text }]}>{user || 'Guest'}</Text>
                             </View>
                         </View>
 
-                        <View style={styles.divider} />
+                        <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
                         <View style={styles.infoRow}>
-                            <Mail size={18} color="#94a3b8" />
+                            <Mail size={18} color={colors.textSecondary} />
                             <View style={styles.infoContent}>
-                                <Text style={styles.label}>Email</Text>
+                                <Text style={[styles.label, { color: colors.textSecondary }]}>Email</Text>
                                 {isEditing ? (
                                     <TextInput
-                                        style={styles.input}
+                                        style={[styles.input, { backgroundColor: colors.inputBackground, color: colors.text, borderColor: colors.primary }]}
                                         value={editedEmail}
                                         onChangeText={setEditedEmail}
                                         placeholder="Enter your email"
-                                        placeholderTextColor="#64748b"
+                                        placeholderTextColor={colors.textSecondary}
                                         keyboardType="email-address"
                                         autoCapitalize="none"
                                     />
                                 ) : (
-                                    <Text style={styles.value}>{email || 'Not set'}</Text>
+                                    <Text style={[styles.value, { color: colors.text }]}>{email || 'Not set'}</Text>
                                 )}
                             </View>
                             {!isEditing ? (
-                                <TouchableOpacity onPress={() => setIsEditing(true)} style={styles.iconButton}>
-                                    <Edit2 size={18} color="#3b82f6" />
+                                <TouchableOpacity onPress={() => setIsEditing(true)} style={[styles.iconButton, { backgroundColor: colors.iconBackground }]}>
+                                    <Edit2 size={18} color={colors.primary} />
                                 </TouchableOpacity>
                             ) : (
                                 <View style={styles.editActions}>
-                                    <TouchableOpacity onPress={handleSaveEmail} style={styles.iconButton} disabled={isLoading}>
-                                        <Save size={18} color="#10b981" />
+                                    <TouchableOpacity onPress={handleSaveEmail} style={[styles.iconButton, { backgroundColor: colors.iconBackground }]} disabled={isLoading}>
+                                        <Save size={18} color={colors.success} />
                                     </TouchableOpacity>
-                                    <TouchableOpacity onPress={handleCancelEdit} style={styles.iconButton}>
-                                        <X size={18} color="#ef4444" />
+                                    <TouchableOpacity onPress={handleCancelEdit} style={[styles.iconButton, { backgroundColor: colors.iconBackground }]}>
+                                        <X size={18} color={colors.danger} />
                                     </TouchableOpacity>
                                 </View>
                             )}
                         </View>
 
-                        <View style={styles.divider} />
+                        <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
                         <View style={styles.infoRow}>
-                            <Calendar size={18} color="#94a3b8" />
+                            <Calendar size={18} color={colors.textSecondary} />
                             <View style={styles.infoContent}>
-                                <Text style={styles.label}>Member Since</Text>
-                                <Text style={styles.value}>{formatDate(createdAt)}</Text>
+                                <Text style={[styles.label, { color: colors.textSecondary }]}>Member Since</Text>
+                                <Text style={[styles.value, { color: colors.text }]}>{formatDate(createdAt)}</Text>
                             </View>
                         </View>
                     </View>
                 </View>
 
+                {/* Appearance Card */}
+                <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                    <View style={styles.cardHeader}>
+                        <Monitor size={20} color={colors.primary} />
+                        <Text style={[styles.cardTitle, { color: colors.text }]}>Appearance</Text>
+                    </View>
+
+                    <View style={styles.themeOptions}>
+                        <TouchableOpacity
+                            style={[
+                                styles.themeOption,
+                                themeMode === 'light' && { backgroundColor: colors.primary + '20', borderColor: colors.primary }
+                            ]}
+                            onPress={() => setThemeMode('light')}
+                        >
+                            <Sun size={24} color={themeMode === 'light' ? colors.primary : colors.textSecondary} />
+                            <Text style={[
+                                styles.themeText,
+                                { color: themeMode === 'light' ? colors.primary : colors.textSecondary }
+                            ]}>Light</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                            style={[
+                                styles.themeOption,
+                                themeMode === 'dark' && { backgroundColor: colors.primary + '20', borderColor: colors.primary }
+                            ]}
+                            onPress={() => setThemeMode('dark')}
+                        >
+                            <Moon size={24} color={themeMode === 'dark' ? colors.primary : colors.textSecondary} />
+                            <Text style={[
+                                styles.themeText,
+                                { color: themeMode === 'dark' ? colors.primary : colors.textSecondary }
+                            ]}>Dark</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                            style={[
+                                styles.themeOption,
+                                themeMode === 'system' && { backgroundColor: colors.primary + '20', borderColor: colors.primary }
+                            ]}
+                            onPress={() => setThemeMode('system')}
+                        >
+                            <Monitor size={24} color={themeMode === 'system' ? colors.primary : colors.textSecondary} />
+                            <Text style={[
+                                styles.themeText,
+                                { color: themeMode === 'system' ? colors.primary : colors.textSecondary }
+                            ]}>System</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+
                 {/* Password Change Card */}
-                <View style={styles.card}>
+                <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
                     <TouchableOpacity
                         style={styles.cardHeader}
                         onPress={() => setShowPasswordChange(!showPasswordChange)}
                         activeOpacity={0.7}
                     >
                         <View style={styles.cardHeaderLeft}>
-                            <Lock size={20} color="#3b82f6" />
-                            <Text style={styles.cardTitle}>Change Password</Text>
+                            <Lock size={20} color={colors.primary} />
+                            <Text style={[styles.cardTitle, { color: colors.text }]}>Change Password</Text>
                         </View>
                         {showPasswordChange ? (
-                            <ChevronUp size={18} color="#94a3b8" />
+                            <ChevronUp size={18} color={colors.textSecondary} />
                         ) : (
-                            <ChevronDown size={18} color="#94a3b8" />
+                            <ChevronDown size={18} color={colors.textSecondary} />
                         )}
                     </TouchableOpacity>
 
                     {showPasswordChange && (
                         <View style={styles.passwordChangeSection}>
                             <TextInput
-                                style={styles.passwordInput}
+                                style={[styles.passwordInput, { backgroundColor: colors.inputBackground, color: colors.text, borderColor: colors.border }]}
                                 placeholder="Current Password"
-                                placeholderTextColor="#64748b"
+                                placeholderTextColor={colors.textSecondary}
                                 value={currentPassword}
                                 onChangeText={setCurrentPassword}
                                 secureTextEntry
                             />
                             <TextInput
-                                style={styles.passwordInput}
+                                style={[styles.passwordInput, { backgroundColor: colors.inputBackground, color: colors.text, borderColor: colors.border }]}
                                 placeholder="New Password"
-                                placeholderTextColor="#64748b"
+                                placeholderTextColor={colors.textSecondary}
                                 value={newPassword}
                                 onChangeText={setNewPassword}
                                 secureTextEntry
                             />
                             <TextInput
-                                style={styles.passwordInput}
+                                style={[styles.passwordInput, { backgroundColor: colors.inputBackground, color: colors.text, borderColor: colors.border }]}
                                 placeholder="Confirm New Password"
-                                placeholderTextColor="#64748b"
+                                placeholderTextColor={colors.textSecondary}
                                 value={confirmNewPassword}
                                 onChangeText={setConfirmNewPassword}
                                 secureTextEntry
                             />
                             <TouchableOpacity
-                                style={styles.updatePasswordButton}
+                                style={[styles.updatePasswordButton, { backgroundColor: colors.primary }]}
                                 onPress={handleChangePassword}
                                 disabled={isLoading}
                             >
@@ -305,63 +359,63 @@ export default function ProfileScreen() {
                 </View>
 
                 {/* Stats Card */}
-                <View style={styles.card}>
+                <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
                     <View style={styles.cardHeader}>
-                        <Trophy size={20} color="#fbbf24" />
-                        <Text style={styles.cardTitle}>Statistics</Text>
+                        <Trophy size={20} color={colors.warning} />
+                        <Text style={[styles.cardTitle, { color: colors.text }]}>Statistics</Text>
                     </View>
 
                     <View style={styles.statsGrid}>
-                        <View style={styles.statBox}>
-                            <Text style={styles.statValue}>{totalTests}</Text>
-                            <Text style={styles.statLabel}>Tests Completed</Text>
+                        <View style={[styles.statBox, { backgroundColor: colors.background }]}>
+                            <Text style={[styles.statValue, { color: colors.primary }]}>{totalTests}</Text>
+                            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Tests Completed</Text>
                         </View>
-                        <View style={styles.statBox}>
-                            <Text style={styles.statValue}>{highScoreCount}</Text>
-                            <Text style={styles.statLabel}>Games Played</Text>
+                        <View style={[styles.statBox, { backgroundColor: colors.background }]}>
+                            <Text style={[styles.statValue, { color: colors.primary }]}>{highScoreCount}</Text>
+                            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Games Played</Text>
                         </View>
                     </View>
                 </View>
 
                 {/* Sign Out Button */}
-                <TouchableOpacity style={styles.signOutButton} onPress={async () => await signOut()}>
-                    <LogOut size={20} color="#ef4444" />
-                    <Text style={styles.signOutText}>Sign Out</Text>
+                <TouchableOpacity style={[styles.signOutButton, { borderColor: 'rgba(239, 68, 68, 0.3)', backgroundColor: 'rgba(239, 68, 68, 0.1)' }]} onPress={async () => await signOut()}>
+                    <LogOut size={20} color={colors.danger} />
+                    <Text style={[styles.signOutText, { color: colors.danger }]}>Sign Out</Text>
                 </TouchableOpacity>
 
                 {/* Delete Account Section */}
-                <View style={[styles.card, styles.dangerCard]}>
+                <View style={[styles.card, styles.dangerCard, { backgroundColor: colors.card, borderColor: 'rgba(239, 68, 68, 0.3)' }]}>
                     <TouchableOpacity
                         style={styles.cardHeader}
                         onPress={() => setShowDeleteConfirm(!showDeleteConfirm)}
                         activeOpacity={0.7}
                     >
                         <View style={styles.cardHeaderLeft}>
-                            <Trash2 size={20} color="#ef4444" />
-                            <Text style={styles.dangerCardTitle}>Delete Account</Text>
+                            <Trash2 size={20} color={colors.danger} />
+                            <Text style={[styles.dangerCardTitle, { color: colors.danger }]}>Delete Account</Text>
                         </View>
                         {showDeleteConfirm ? (
-                            <ChevronUp size={18} color="#ef4444" />
+                            <ChevronUp size={18} color={colors.danger} />
                         ) : (
-                            <ChevronDown size={18} color="#ef4444" />
+                            <ChevronDown size={18} color={colors.danger} />
                         )}
                     </TouchableOpacity>
 
                     {showDeleteConfirm && (
                         <View style={styles.deleteSection}>
-                            <Text style={styles.dangerText}>
+                            <Text style={[styles.dangerText, { color: colors.textSecondary }]}>
                                 This will permanently delete your account and all your scores. This action cannot be undone.
                             </Text>
                             <TextInput
-                                style={styles.passwordInput}
+                                style={[styles.passwordInput, { backgroundColor: colors.inputBackground, color: colors.text, borderColor: colors.border }]}
                                 placeholder="Enter your password to confirm"
-                                placeholderTextColor="#64748b"
+                                placeholderTextColor={colors.textSecondary}
                                 value={deletePassword}
                                 onChangeText={setDeletePassword}
                                 secureTextEntry
                             />
                             <TouchableOpacity
-                                style={styles.deleteButton}
+                                style={[styles.deleteButton, { backgroundColor: colors.danger }]}
                                 onPress={handleDeleteAccount}
                                 disabled={isLoading}
                             >
@@ -575,5 +629,24 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '600',
         marginLeft: 8,
+    },
+    themeOptions: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        gap: 8,
+    },
+    themeOption: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 12,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: 'transparent',
+    },
+    themeText: {
+        fontSize: 14,
+        fontWeight: '600',
+        marginTop: 8,
     },
 });

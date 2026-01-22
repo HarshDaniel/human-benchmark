@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Dimensions, TouchableOpacity } from 'react-nati
 import { LineChart } from 'react-native-gifted-charts';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useScores } from '../context/ScoreContext';
+import { useTheme } from '../context/ThemeContext';
 
 interface PerformanceGraphProps {
     gameId: string;
@@ -15,6 +16,7 @@ const GRAPH_WIDTH = SCREEN_WIDTH - 88; // Account for card padding
 
 export default function PerformanceGraph({ gameId, color, unit }: PerformanceGraphProps) {
     const { scores } = useScores();
+    const { colors, isDark } = useTheme();
     const [isCollapsed, setIsCollapsed] = useState(false);
 
     const chartData = useMemo(() => {
@@ -53,8 +55,8 @@ export default function PerformanceGraph({ gameId, color, unit }: PerformanceGra
 
     if (!chartData) {
         return (
-            <View style={styles.emptyContainer}>
-                <Text style={styles.emptyText}>Complete more tests to see your progress graph</Text>
+            <View style={[styles.emptyContainer, { borderTopColor: colors.border }]}>
+                <Text style={[styles.emptyText, { color: colors.textSecondary }]}>Complete more tests to see your progress graph</Text>
             </View>
         );
     }
@@ -63,24 +65,26 @@ export default function PerformanceGraph({ gameId, color, unit }: PerformanceGra
     const minValue = Math.min(...chartData.map(d => d.value));
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { borderTopColor: colors.border }]}>
             <TouchableOpacity
                 style={styles.header}
                 onPress={() => setIsCollapsed(!isCollapsed)}
                 activeOpacity={0.7}
             >
                 <View style={styles.headerLeft}>
-                    <Text style={styles.title}>Performance Trend</Text>
+                    <Text style={[styles.title, { color: colors.text }]}>Performance Trend</Text>
                     {trend && !isCollapsed && (
                         <View style={[
                             styles.trendBadge,
-                            trend === 'improving' && styles.trendImproving,
-                            trend === 'declining' && styles.trendDeclining,
+                            { backgroundColor: colors.border },
+                            trend === 'improving' && { backgroundColor: colors.success + '25' },
+                            trend === 'declining' && { backgroundColor: colors.danger + '25' },
                         ]}>
                             <Text style={[
                                 styles.trendText,
-                                trend === 'improving' && styles.trendTextImproving,
-                                trend === 'declining' && styles.trendTextDeclining,
+                                { color: colors.textSecondary },
+                                trend === 'improving' && { color: colors.success },
+                                trend === 'declining' && { color: colors.danger },
                             ]}>
                                 {trend === 'improving' ? '↑ Improving' : trend === 'declining' ? '↓ Declining' : '→ Stable'}
                             </Text>
@@ -88,9 +92,9 @@ export default function PerformanceGraph({ gameId, color, unit }: PerformanceGra
                     )}
                 </View>
                 {isCollapsed ? (
-                    <ChevronDown size={18} color="#94a3b8" />
+                    <ChevronDown size={18} color={colors.textSecondary} />
                 ) : (
-                    <ChevronUp size={18} color="#94a3b8" />
+                    <ChevronUp size={18} color={colors.textSecondary} />
                 )}
             </TouchableOpacity>
 
@@ -115,25 +119,25 @@ export default function PerformanceGraph({ gameId, color, unit }: PerformanceGra
                             hideDataPoints={false}
                             dataPointsColor={color}
                             dataPointsRadius={4}
-                            textColor="#fff"
+                            textColor={colors.text}
                             textFontSize={10}
                             hideRules
                             hideYAxisText
-                            xAxisColor="#334155"
-                            yAxisColor="#334155"
+                            xAxisColor={colors.border}
+                            yAxisColor={colors.border}
                             xAxisThickness={1}
                             yAxisThickness={0}
                             maxValue={maxValue + (maxValue - minValue) * 0.2}
                             noOfSections={3}
                             showVerticalLines={false}
                             backgroundColor="transparent"
-                            xAxisLabelTextStyle={{ color: '#fff', fontSize: 10 }}
+                            xAxisLabelTextStyle={{ color: colors.textSecondary, fontSize: 10 }}
                             isAnimated
                             animationDuration={800}
                         />
                     </View>
 
-                    <Text style={styles.xAxisLabel}>Attempts (Last {chartData.length})</Text>
+                    <Text style={[styles.xAxisLabel, { color: colors.textSecondary }]}>Attempts (Last {chartData.length})</Text>
                 </>
             )}
         </View>
@@ -145,7 +149,6 @@ const styles = StyleSheet.create({
         marginTop: 16,
         paddingTop: 16,
         borderTopWidth: 1,
-        borderTopColor: '#334155',
     },
     header: {
         flexDirection: 'row',
@@ -160,7 +163,6 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     title: {
-        color: '#fff',
         fontSize: 14,
         fontWeight: '600',
     },
@@ -168,24 +170,10 @@ const styles = StyleSheet.create({
         paddingHorizontal: 8,
         paddingVertical: 4,
         borderRadius: 8,
-        backgroundColor: '#334155',
-    },
-    trendImproving: {
-        backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    },
-    trendDeclining: {
-        backgroundColor: 'rgba(239, 68, 68, 0.15)',
     },
     trendText: {
         fontSize: 11,
         fontWeight: '600',
-        color: '#94a3b8',
-    },
-    trendTextImproving: {
-        color: '#10b981',
-    },
-    trendTextDeclining: {
-        color: '#ef4444',
     },
     chartContainer: {
         alignItems: 'center',
@@ -193,7 +181,6 @@ const styles = StyleSheet.create({
     },
     xAxisLabel: {
         textAlign: 'center',
-        color: '#64748b',
         fontSize: 10,
         marginTop: 8,
         textTransform: 'uppercase',
@@ -204,11 +191,9 @@ const styles = StyleSheet.create({
         paddingTop: 16,
         paddingBottom: 8,
         borderTopWidth: 1,
-        borderTopColor: '#334155',
         alignItems: 'center',
     },
     emptyText: {
-        color: '#64748b',
         fontSize: 12,
         textAlign: 'center',
     },

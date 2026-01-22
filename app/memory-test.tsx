@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ChevronLeft, Brain, Trophy, RotateCcw, AlertCircle } from 'lucide-react-native';
 import { useScores } from '../context/ScoreContext';
+import { useTheme } from '../context/ThemeContext';
 
 const GRID_SIZE = 4;
 const TOTAL_CELLS = GRID_SIZE * GRID_SIZE;
@@ -11,7 +12,7 @@ const SCREEN_WIDTH = Dimensions.get('window').width;
 const GRID_PADDING = 12;
 const CELL_MARGIN = 4;
 const GRID_WIDTH = Math.min(SCREEN_WIDTH - 40, 360);
-const CELL_SIZE = (GRID_WIDTH - (GRID_PADDING * 2) - (CELL_MARGIN * 8)) / 4;
+const CELL_SIZE = Math.floor((GRID_WIDTH - (GRID_PADDING * 2) - (CELL_MARGIN * 8)) / 4);
 
 type GameState = 'waiting' | 'showing' | 'playing' | 'failed';
 
@@ -23,6 +24,7 @@ export default function MemoryTestScreen() {
     const [activeCell, setActiveCell] = useState<number | null>(null);
     const router = useRouter();
     const { saveScore, getHighScoresForUser } = useScores();
+    const { colors, isDark } = useTheme();
     const highScore = getHighScoresForUser('memory');
 
     const animatedValues = useRef(Array(16).fill(0).map(() => new Animated.Value(0))).current;
@@ -106,7 +108,7 @@ export default function MemoryTestScreen() {
     };
 
     const renderGrid = () => (
-        <View style={styles.grid}>
+        <View style={[styles.grid, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
             {Array(TOTAL_CELLS).fill(0).map((_, i) => {
                 const opacity = animatedValues[i].interpolate({
                     inputRange: [0, 1],
@@ -132,7 +134,7 @@ export default function MemoryTestScreen() {
                                 {
                                     opacity,
                                     transform: [{ scale }],
-                                    backgroundColor: activeCell === i ? '#fff' : '#3b82f6'
+                                    backgroundColor: activeCell === i ? '#fff' : colors.primary
                                 }
                             ]}
                         />
@@ -148,10 +150,10 @@ export default function MemoryTestScreen() {
                 return (
                     <View style={styles.mainContent}>
                         <View style={styles.centerBox}>
-                            <Brain size={80} color="#fff" />
-                            <Text style={styles.mainTitle}>Sequence Memory</Text>
-                            <Text style={styles.description}>Remember the pattern of flashing squares.</Text>
-                            <TouchableOpacity style={styles.primaryButton} onPress={startGame}>
+                            <Brain size={80} color={colors.primary} />
+                            <Text style={[styles.mainTitle, { color: colors.text }]}>Sequence Memory</Text>
+                            <Text style={[styles.description, { color: colors.textSecondary }]}>Remember the pattern of flashing squares.</Text>
+                            <TouchableOpacity style={[styles.primaryButton, { backgroundColor: colors.primary }]} onPress={startGame}>
                                 <Text style={styles.buttonText}>Start Game</Text>
                             </TouchableOpacity>
                         </View>
@@ -161,10 +163,10 @@ export default function MemoryTestScreen() {
                 return (
                     <View style={styles.mainContent}>
                         <View style={styles.centerBox}>
-                            <AlertCircle size={80} color="#fff" />
-                            <Text style={styles.statusTitle}>Game Over!</Text>
-                            <Text style={styles.levelResult}>You reached Level {level - 1}</Text>
-                            <TouchableOpacity style={styles.primaryButton} onPress={startGame}>
+                            <AlertCircle size={80} color={colors.danger} />
+                            <Text style={[styles.statusTitle, { color: colors.text }]}>Game Over!</Text>
+                            <Text style={[styles.levelResult, { color: colors.textSecondary }]}>You reached Level {level - 1}</Text>
+                            <TouchableOpacity style={[styles.primaryButton, { backgroundColor: colors.primary }]} onPress={startGame}>
                                 <RotateCcw size={20} color="#fff" style={{ marginRight: 8 }} />
                                 <Text style={styles.buttonText}>Try Again</Text>
                             </TouchableOpacity>
@@ -175,7 +177,7 @@ export default function MemoryTestScreen() {
                 return (
                     <View style={styles.mainContent}>
                         <View style={styles.gameInfoContainer}>
-                            <Text style={styles.levelText}>Level: {level}</Text>
+                            <Text style={[styles.levelText, { color: colors.text }]}>Level: {level}</Text>
                         </View>
 
                         <View style={styles.gridContainer}>
@@ -183,7 +185,7 @@ export default function MemoryTestScreen() {
                         </View>
 
                         <View style={styles.hintContainer}>
-                            <Text style={styles.gameStateHint}>
+                            <Text style={[styles.gameStateHint, { color: colors.textSecondary }]}>
                                 {gameState === 'showing' ? 'Watch carefully...' : 'Your turn!'}
                             </Text>
                         </View>
@@ -193,10 +195,10 @@ export default function MemoryTestScreen() {
     };
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
             <View style={styles.header}>
-                <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-                    <ChevronLeft color="#fff" size={24} />
+                <TouchableOpacity style={[styles.backButton, { backgroundColor: colors.card }]} onPress={() => router.back()}>
+                    <ChevronLeft color={colors.text} size={24} />
                 </TouchableOpacity>
                 <View style={styles.headerStats}>
                     {highScore !== undefined && (
@@ -216,7 +218,6 @@ export default function MemoryTestScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#0f172a',
     },
     header: {
         flexDirection: 'row',
@@ -229,7 +230,6 @@ const styles = StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 20,
-        backgroundColor: 'rgba(255,255,255,0.1)',
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -267,13 +267,11 @@ const styles = StyleSheet.create({
     mainTitle: {
         fontSize: 32,
         fontWeight: 'bold',
-        color: '#fff',
         marginTop: 24,
         textAlign: 'center',
     },
     description: {
         fontSize: 18,
-        color: '#94a3b8',
         textAlign: 'center',
         marginTop: 12,
         lineHeight: 26,
@@ -281,17 +279,14 @@ const styles = StyleSheet.create({
     statusTitle: {
         fontSize: 40,
         fontWeight: 'bold',
-        color: '#fff',
         marginTop: 24,
     },
     levelResult: {
         fontSize: 20,
-        color: '#94a3b8',
         marginTop: 8,
         marginBottom: 20,
     },
     primaryButton: {
-        backgroundColor: '#3b82f6',
         paddingHorizontal: 32,
         paddingVertical: 16,
         borderRadius: 16,
@@ -316,7 +311,6 @@ const styles = StyleSheet.create({
     levelText: {
         fontSize: 32,
         fontWeight: 'bold',
-        color: '#fff',
     },
     gridContainer: {
         flex: 1,
@@ -328,7 +322,6 @@ const styles = StyleSheet.create({
         height: GRID_WIDTH,
         flexDirection: 'row',
         flexWrap: 'wrap',
-        backgroundColor: '#1e293b',
         borderRadius: 24,
         padding: GRID_PADDING,
         alignContent: 'center',
@@ -350,7 +343,6 @@ const styles = StyleSheet.create({
     gameStateHint: {
         fontSize: 18,
         fontWeight: '600',
-        color: '#94a3b8',
         letterSpacing: 2,
         textTransform: 'uppercase',
     },

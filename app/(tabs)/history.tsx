@@ -2,10 +2,12 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useScores } from '../../context/ScoreContext';
+import { useTheme } from '../../context/ThemeContext';
 import { Zap, Brain, Eye, MousePointer2, Type, TrendingUp, Calendar } from 'lucide-react-native';
 
 export default function HistoryScreen() {
     const { scores } = useScores();
+    const { colors, isDark } = useTheme();
 
     const formatDate = (timestamp: number) => {
         const date = new Date(timestamp);
@@ -13,10 +15,10 @@ export default function HistoryScreen() {
     };
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
             <View style={styles.header}>
-                <Text style={styles.title}>History</Text>
-                <Text style={styles.subtitle}>Your recent benchmark performances</Text>
+                <Text style={[styles.title, { color: colors.text }]}>History</Text>
+                <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Your recent benchmark performances</Text>
             </View>
 
             <ScrollView contentContainerStyle={styles.content}>
@@ -32,21 +34,21 @@ export default function HistoryScreen() {
                         const gameInfo = gameInfoMap[score.gameId as keyof typeof gameInfoMap] || { title: 'Unknown', icon: <Zap size={20} color="#f59e0b" />, unit: '', bgColor: 'rgba(245, 158, 11, 0.1)' };
 
                         return (
-                            <View key={score.id} style={styles.historyCard}>
+                            <View key={score.id} style={[styles.historyCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
                                 <View style={[styles.iconBackground, { backgroundColor: gameInfo.bgColor }]}>
                                     {gameInfo.icon}
                                 </View>
                                 <View style={styles.historyMain}>
                                     <View style={styles.historyInfo}>
-                                        <Text style={styles.gameTitle}>{gameInfo.title}</Text>
+                                        <Text style={[styles.gameTitle, { color: colors.text }]}>{gameInfo.title}</Text>
                                         <View style={styles.dateContainer}>
-                                            <Calendar size={12} color="#64748b" style={{ marginRight: 4 }} />
-                                            <Text style={styles.dateText}>{formatDate(score.timestamp)}</Text>
+                                            <Calendar size={12} color={colors.textSecondary} style={{ marginRight: 4 }} />
+                                            <Text style={[styles.dateText, { color: colors.textSecondary }]}>{formatDate(score.timestamp)}</Text>
                                         </View>
                                     </View>
-                                    <View style={styles.scoreContainer}>
-                                        <Text style={styles.scoreValue}>{score.score}</Text>
-                                        <Text style={styles.scoreUnit}>{gameInfo.unit}</Text>
+                                    <View style={[styles.scoreContainer, { backgroundColor: colors.background }]}>
+                                        <Text style={[styles.scoreValue, { color: colors.text }]}>{score.score}</Text>
+                                        <Text style={[styles.scoreUnit, { color: colors.textSecondary }]}>{gameInfo.unit}</Text>
                                     </View>
                                 </View>
                             </View>
@@ -54,9 +56,9 @@ export default function HistoryScreen() {
                     })
                 ) : (
                     <View style={styles.emptyContainer}>
-                        <TrendingUp size={64} color="#334155" />
-                        <Text style={styles.emptyText}>No history yet.</Text>
-                        <Text style={styles.emptySubtext}>Complete some benchmarks to track your progress!</Text>
+                        <TrendingUp size={64} color={colors.textSecondary} />
+                        <Text style={[styles.emptyText, { color: colors.text }]}>No history yet.</Text>
+                        <Text style={[styles.emptySubtext, { color: colors.textSecondary }]}>Complete some benchmarks to track your progress!</Text>
                     </View>
                 )}
             </ScrollView>
@@ -67,7 +69,6 @@ export default function HistoryScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#0f172a',
     },
     header: {
         paddingHorizontal: 20,
@@ -77,11 +78,9 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 32,
         fontWeight: 'bold',
-        color: '#fff',
     },
     subtitle: {
         fontSize: 16,
-        color: '#94a3b8',
         marginTop: 4,
     },
     content: {
@@ -91,12 +90,10 @@ const styles = StyleSheet.create({
     historyCard: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#1e293b',
         borderRadius: 20,
         padding: 16,
         marginBottom: 16,
         borderWidth: 1,
-        borderColor: '#334155',
     },
     iconBackground: {
         width: 48,
@@ -116,7 +113,6 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     gameTitle: {
-        color: '#fff',
         fontSize: 18,
         fontWeight: 'bold',
         marginBottom: 4,
@@ -126,24 +122,20 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     dateText: {
-        color: '#64748b',
         fontSize: 12,
     },
     scoreContainer: {
         flexDirection: 'row',
         alignItems: 'baseline',
-        backgroundColor: '#0f172a',
         paddingHorizontal: 12,
         paddingVertical: 6,
         borderRadius: 12,
     },
     scoreValue: {
-        color: '#fff',
         fontSize: 20,
         fontWeight: 'bold',
     },
     scoreUnit: {
-        color: '#94a3b8',
         fontSize: 12,
         marginLeft: 2,
         fontWeight: '600',
@@ -157,12 +149,10 @@ const styles = StyleSheet.create({
     emptyText: {
         fontSize: 20,
         fontWeight: 'bold',
-        color: '#fff',
         marginTop: 20,
     },
     emptySubtext: {
         fontSize: 14,
-        color: '#64748b',
         textAlign: 'center',
         marginTop: 8,
         maxWidth: 250,

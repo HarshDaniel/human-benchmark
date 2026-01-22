@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { UserPlus, User, Lock, Mail } from 'lucide-react-native';
 
 export default function RegisterScreen() {
@@ -12,6 +13,7 @@ export default function RegisterScreen() {
     const [error, setError] = useState('');
     const { signUp } = useAuth();
     const router = useRouter();
+    const { colors } = useTheme();
 
     const handleRegister = async () => {
         setError('');
@@ -47,36 +49,36 @@ export default function RegisterScreen() {
     return (
         <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={styles.container}
+            style={[styles.container, { backgroundColor: colors.background }]}
         >
             <ScrollView contentContainerStyle={styles.scrollContainer}>
                 <View style={styles.header}>
-                    <View style={styles.logoContainer}>
+                    <View style={[styles.logoContainer, { backgroundColor: colors.success }]}>
                         <UserPlus size={40} color="#fff" />
                     </View>
-                    <Text style={styles.title}>Create Account</Text>
-                    <Text style={styles.subtitle}>Join the benchmark community</Text>
+                    <Text style={[styles.title, { color: colors.text }]}>Create Account</Text>
+                    <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Join the benchmark community</Text>
                 </View>
 
-                <View style={styles.form}>
-                    <View style={styles.inputContainer}>
-                        <User size={20} color="#666" style={styles.inputIcon} />
+                <View style={[styles.form, { backgroundColor: colors.card }]}>
+                    <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
+                        <User size={20} color={colors.textSecondary} style={styles.inputIcon} />
                         <TextInput
-                            style={styles.input}
+                            style={[styles.input, { color: colors.text }]}
                             placeholder="Username"
-                            placeholderTextColor="#999"
+                            placeholderTextColor={colors.textSecondary}
                             value={username}
                             onChangeText={setUsername}
                             autoCapitalize="none"
                         />
                     </View>
 
-                    <View style={styles.inputContainer}>
-                        <Mail size={20} color="#666" style={styles.inputIcon} />
+                    <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
+                        <Mail size={20} color={colors.textSecondary} style={styles.inputIcon} />
                         <TextInput
-                            style={styles.input}
+                            style={[styles.input, { color: colors.text }]}
                             placeholder="Email"
-                            placeholderTextColor="#999"
+                            placeholderTextColor={colors.textSecondary}
                             value={email}
                             onChangeText={setEmail}
                             keyboardType="email-address"
@@ -84,24 +86,24 @@ export default function RegisterScreen() {
                         />
                     </View>
 
-                    <View style={styles.inputContainer}>
-                        <Lock size={20} color="#666" style={styles.inputIcon} />
+                    <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
+                        <Lock size={20} color={colors.textSecondary} style={styles.inputIcon} />
                         <TextInput
-                            style={styles.input}
+                            style={[styles.input, { color: colors.text }]}
                             placeholder="Password"
-                            placeholderTextColor="#999"
+                            placeholderTextColor={colors.textSecondary}
                             value={password}
                             onChangeText={setPassword}
                             secureTextEntry
                         />
                     </View>
 
-                    <View style={styles.inputContainer}>
-                        <Lock size={20} color="#666" style={styles.inputIcon} />
+                    <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
+                        <Lock size={20} color={colors.textSecondary} style={styles.inputIcon} />
                         <TextInput
-                            style={styles.input}
+                            style={[styles.input, { color: colors.text }]}
                             placeholder="Confirm Password"
-                            placeholderTextColor="#999"
+                            placeholderTextColor={colors.textSecondary}
                             value={confirmPassword}
                             onChangeText={setConfirmPassword}
                             secureTextEntry
@@ -109,19 +111,19 @@ export default function RegisterScreen() {
                     </View>
 
                     {error ? (
-                        <View style={styles.errorContainer}>
-                            <Text style={styles.errorText}>{error}</Text>
+                        <View style={[styles.errorContainer, { backgroundColor: colors.danger + '26', borderColor: colors.danger }]}>
+                            <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text>
                         </View>
                     ) : null}
 
-                    <TouchableOpacity style={styles.button} onPress={handleRegister}>
+                    <TouchableOpacity style={[styles.button, { backgroundColor: colors.success, shadowColor: colors.success }]} onPress={handleRegister}>
                         <Text style={styles.buttonText}>Sign Up</Text>
                     </TouchableOpacity>
 
                     <View style={styles.footer}>
-                        <Text style={styles.footerText}>Already have an account? </Text>
+                        <Text style={[styles.footerText, { color: colors.textSecondary }]}>Already have an account? </Text>
                         <TouchableOpacity onPress={() => router.back()}>
-                            <Text style={styles.footerLink}>Sign In</Text>
+                            <Text style={[styles.footerLink, { color: colors.success }]}>Sign In</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -133,7 +135,6 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#0f172a',
     },
     scrollContainer: {
         flexGrow: 1,
@@ -148,7 +149,6 @@ const styles = StyleSheet.create({
         width: 80,
         height: 80,
         borderRadius: 20,
-        backgroundColor: '#10b981',
         justifyContent: 'center',
         alignItems: 'center',
         marginBottom: 20,
@@ -156,15 +156,12 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 28,
         fontWeight: 'bold',
-        color: '#fff',
         marginBottom: 8,
     },
     subtitle: {
         fontSize: 16,
-        color: '#94a3b8',
     },
     form: {
-        backgroundColor: '#1e293b',
         borderRadius: 20,
         padding: 24,
         shadowColor: '#000',
@@ -176,12 +173,10 @@ const styles = StyleSheet.create({
     inputContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#0f172a',
         borderRadius: 12,
         marginBottom: 16,
         paddingHorizontal: 12,
         borderWidth: 1,
-        borderColor: '#334155',
     },
     inputIcon: {
         marginRight: 12,
@@ -189,17 +184,14 @@ const styles = StyleSheet.create({
     input: {
         flex: 1,
         height: 50,
-        color: '#fff',
         fontSize: 16,
     },
     button: {
-        backgroundColor: '#10b981',
         height: 54,
         borderRadius: 12,
         justifyContent: 'center',
         alignItems: 'center',
         marginTop: 8,
-        shadowColor: '#10b981',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.3,
         shadowRadius: 6,
@@ -216,24 +208,19 @@ const styles = StyleSheet.create({
         marginTop: 20,
     },
     footerText: {
-        color: '#94a3b8',
         fontSize: 14,
     },
     footerLink: {
-        color: '#10b981',
         fontSize: 14,
         fontWeight: 'bold',
     },
     errorContainer: {
-        backgroundColor: 'rgba(239, 68, 68, 0.15)',
         borderWidth: 1,
-        borderColor: '#ef4444',
         borderRadius: 8,
         padding: 12,
         marginBottom: 16,
     },
     errorText: {
-        color: '#ef4444',
         fontSize: 14,
         textAlign: 'center',
     },

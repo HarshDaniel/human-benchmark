@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AuthProvider, useAuth } from '../../context/AuthContext';
 import { useScores } from '../../context/ScoreContext';
+import { useTheme } from '../../context/ThemeContext';
 import { LogOut, Zap, Brain, Eye, Type, Trophy, Clock } from 'lucide-react-native';
 import PerformanceGraph from '../../components/PerformanceGraph';
 
@@ -11,6 +12,7 @@ export default function WelcomeScreen() {
     const { user, signOut } = useAuth();
     const router = useRouter();
     const { scores, getHighScoresForUser } = useScores();
+    const { colors } = useTheme();
 
     const benchmarkItems = [
         {
@@ -56,31 +58,31 @@ export default function WelcomeScreen() {
     ];
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
             <View style={styles.header}>
                 <View>
-                    <Text style={styles.welcomeText}>Welcome back,</Text>
-                    <Text style={styles.usernameText}>{user || 'Guest'}</Text>
+                    <Text style={[styles.welcomeText, { color: colors.textSecondary }]}>Welcome back,</Text>
+                    <Text style={[styles.usernameText, { color: colors.text }]}>{user || 'Guest'}</Text>
                 </View>
-                <TouchableOpacity style={styles.signOutButton} onPress={async () => await signOut()}>
-                    <LogOut size={20} color="#94a3b8" />
+                <TouchableOpacity style={[styles.signOutButton, { backgroundColor: colors.card }]} onPress={async () => await signOut()}>
+                    <LogOut size={20} color={colors.textSecondary} />
                 </TouchableOpacity>
             </View>
 
             <ScrollView contentContainerStyle={styles.content}>
-                <Text style={styles.sectionTitle}>Get Started</Text>
+                <Text style={[styles.sectionTitle, { color: colors.text }]}>Get Started</Text>
                 <View style={styles.grid}>
                     {benchmarkItems.map((item, index) => (
                         <TouchableOpacity
                             key={index}
-                            style={styles.card}
+                            style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}
                             onPress={() => item.route && router.push(item.route as any)}
                         >
                             <View style={[styles.iconContainer, { backgroundColor: `${item.color}20` }]}>
                                 {item.icon}
                             </View>
-                            <Text style={styles.cardTitle}>{item.title}</Text>
-                            <Text style={styles.cardDescription}>{item.description}</Text>
+                            <Text style={[styles.cardTitle, { color: colors.text }]}>{item.title}</Text>
+                            <Text style={[styles.cardDescription, { color: colors.textSecondary }]}>{item.description}</Text>
                             {item.highScore !== undefined && (
                                 <View style={styles.cardScore}>
                                     <Trophy size={12} color="#fbbf24" />
@@ -93,9 +95,9 @@ export default function WelcomeScreen() {
 
                 <View style={styles.statsContainer}>
                     <View style={styles.sectionHeader}>
-                        <Text style={styles.sectionTitle}>Performance Summary</Text>
+                        <Text style={[styles.sectionTitle, { color: colors.text }]}>Performance Summary</Text>
                         <TouchableOpacity onPress={() => router.push('/(tabs)/history')}>
-                            <Text style={styles.viewAllText}>Full History</Text>
+                            <Text style={[styles.viewAllText, { color: colors.primary }]}>Full History</Text>
                         </TouchableOpacity>
                     </View>
 
@@ -109,26 +111,26 @@ export default function WelcomeScreen() {
                                 const best = getHighScoresForUser(item.id);
 
                                 return (
-                                    <View key={item.id} style={styles.detailedSummaryCard}>
+                                    <View key={item.id} style={[styles.detailedSummaryCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
                                         <View style={styles.summaryHeader}>
                                             <View style={[styles.miniIcon, { backgroundColor: `${item.color}20` }]}>
                                                 {React.cloneElement(item.icon as React.ReactElement, { size: 16 } as any)}
                                             </View>
-                                            <Text style={styles.summaryGameTitle}>{item.title}</Text>
+                                            <Text style={[styles.summaryGameTitle, { color: colors.text }]}>{item.title}</Text>
                                         </View>
-                                        <View style={styles.summaryStatsRow}>
+                                        <View style={[styles.summaryStatsRow, { backgroundColor: colors.background }]}>
                                             <View style={styles.statColumn}>
-                                                <Text style={styles.statLabel}>Attempts</Text>
-                                                <Text style={styles.statValueText}>{count}</Text>
+                                                <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Attempts</Text>
+                                                <Text style={[styles.statValueText, { color: colors.text }]}>{count}</Text>
                                             </View>
-                                            <View style={styles.statDivider} />
+                                            <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
                                             <View style={styles.statColumn}>
-                                                <Text style={styles.statLabel}>Recent</Text>
-                                                <Text style={styles.statValueText}>{recent}{item.unit}</Text>
+                                                <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Recent</Text>
+                                                <Text style={[styles.statValueText, { color: colors.text }]}>{recent}{item.unit}</Text>
                                             </View>
-                                            <View style={styles.statDivider} />
+                                            <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
                                             <View style={styles.statColumn}>
-                                                <Text style={styles.statLabel}>Best</Text>
+                                                <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Best</Text>
                                                 <View style={styles.bestContainer}>
                                                     <Trophy size={12} color="#fbbf24" style={{ marginRight: 4 }} />
                                                     <Text style={[styles.statValueText, { color: '#fbbf24' }]}>{best}{item.unit}</Text>
@@ -144,8 +146,8 @@ export default function WelcomeScreen() {
                                 );
                             })
                     ) : (
-                        <View style={styles.emptySummaryCard}>
-                            <Text style={styles.emptySummaryText}>No stats available yet. Take a test to see your progress!</Text>
+                        <View style={[styles.emptySummaryCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                            <Text style={[styles.emptySummaryText, { color: colors.textSecondary }]}>No stats available yet. Take a test to see your progress!</Text>
                         </View>
                     )}
                 </View>
@@ -154,10 +156,15 @@ export default function WelcomeScreen() {
     );
 }
 
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const CARD_GAP = 16;
+const HORIZONTAL_PADDING = 40; // 20px on each side
+const CARD_WIDTH = (SCREEN_WIDTH - HORIZONTAL_PADDING - CARD_GAP) / 2;
+
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#0f172a',
     },
     header: {
         flexDirection: 'row',
@@ -169,17 +176,14 @@ const styles = StyleSheet.create({
     },
     welcomeText: {
         fontSize: 16,
-        color: '#94a3b8',
     },
     usernameText: {
         fontSize: 24,
         fontWeight: 'bold',
-        color: '#fff',
     },
     signOutButton: {
         padding: 10,
         borderRadius: 12,
-        backgroundColor: '#1e293b',
     },
     content: {
         padding: 20,
@@ -187,23 +191,21 @@ const styles = StyleSheet.create({
     sectionTitle: {
         fontSize: 20,
         fontWeight: 'bold',
-        color: '#fff',
         marginBottom: 16,
         marginTop: 10,
     },
     grid: {
         flexDirection: 'row',
         flexWrap: 'wrap',
-        justifyContent: 'space-between',
+        gap: CARD_GAP,
     },
     card: {
-        width: '48%',
-        backgroundColor: '#1e293b',
+        width: CARD_WIDTH,
+        height: CARD_WIDTH,
         borderRadius: 20,
         padding: 16,
-        marginBottom: 16,
         borderWidth: 1,
-        borderColor: '#334155',
+        justifyContent: 'space-between',
     },
     iconContainer: {
         width: 48,
@@ -216,12 +218,10 @@ const styles = StyleSheet.create({
     cardTitle: {
         fontSize: 16,
         fontWeight: 'bold',
-        color: '#fff',
         marginBottom: 6,
     },
     cardDescription: {
         fontSize: 12,
-        color: '#94a3b8',
         lineHeight: 18,
     },
     cardScore: {
@@ -251,17 +251,14 @@ const styles = StyleSheet.create({
         marginTop: 10,
     },
     viewAllText: {
-        color: '#3b82f6',
         fontSize: 14,
         fontWeight: '600',
     },
     detailedSummaryCard: {
-        backgroundColor: '#1e293b',
         borderRadius: 20,
         padding: 16,
         marginBottom: 16,
         borderWidth: 1,
-        borderColor: '#334155',
     },
     summaryHeader: {
         flexDirection: 'row',
@@ -277,7 +274,6 @@ const styles = StyleSheet.create({
         marginRight: 12,
     },
     summaryGameTitle: {
-        color: '#fff',
         fontSize: 16,
         fontWeight: 'bold',
     },
@@ -285,7 +281,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: '#0f172a',
         padding: 12,
         borderRadius: 12,
     },
@@ -294,37 +289,31 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     statLabel: {
-        color: '#64748b',
         fontSize: 10,
         textTransform: 'uppercase',
         letterSpacing: 1,
         marginBottom: 4,
     },
     statValueText: {
-        color: '#fff',
         fontSize: 14,
         fontWeight: 'bold',
     },
     statDivider: {
         width: 1,
         height: 20,
-        backgroundColor: '#1e293b',
     },
     bestContainer: {
         flexDirection: 'row',
         alignItems: 'center',
     },
     emptySummaryCard: {
-        backgroundColor: '#1e293b',
         borderRadius: 20,
         padding: 24,
         alignItems: 'center',
         borderStyle: 'dashed',
         borderWidth: 1,
-        borderColor: '#334155',
     },
     emptySummaryText: {
-        color: '#64748b',
         textAlign: 'center',
         fontSize: 14,
         lineHeight: 20,

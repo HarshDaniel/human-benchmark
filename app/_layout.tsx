@@ -4,8 +4,10 @@ import { View, ActivityIndicator, StyleSheet, Text } from 'react-native';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import ErrorBoundary from '../components/ErrorBoundary';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 
 import { ScoreProvider } from '../context/ScoreContext';
+import { ThemeProvider, useTheme } from '../context/ThemeContext';
 
 // Prevent splash screen from auto-hiding
 SplashScreen.preventAutoHideAsync();
@@ -16,6 +18,7 @@ const queryClient = new QueryClient();
 
 function AuthenticatedApp() {
     const { user, isLoading, isInitialized } = useAuth();
+    const { colors, isDark } = useTheme();
     const segments = useSegments();
     const router = useRouter();
     const navigationState = useRootNavigationState();
@@ -47,9 +50,9 @@ function AuthenticatedApp() {
     // Show loading indicator while checking auth or restoring session
     if (!isNavigationReady || !isInitialized) {
         return (
-            <View style={styles.loadingContainer}>
-                <ActivityIndicator size="large" color="#3b82f6" />
-                <Text style={styles.loadingText}>Loading...</Text>
+            <View style={[styles.loadingContainer, { backgroundColor: colors.background }]}>
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading...</Text>
             </View>
         );
     }
@@ -57,68 +60,73 @@ function AuthenticatedApp() {
     // Show loading indicator during sign in/sign up
     if (isLoading) {
         return (
-            <View style={styles.loadingContainer}>
-                <ActivityIndicator size="large" color="#3b82f6" />
-                <Text style={styles.loadingText}>Authenticating...</Text>
+            <View style={[styles.loadingContainer, { backgroundColor: colors.background }]}>
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Authenticating...</Text>
             </View>
         );
     }
 
     return (
-        <Stack
-            screenOptions={{
-                headerShown: false,
-                animation: 'slide_from_right',
-                animationDuration: 300,
-                gestureEnabled: true,
-                gestureDirection: 'horizontal',
-                contentStyle: { backgroundColor: '#0f172a' },
-            }}
-        >
-            <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
-            <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
-            <Stack.Screen
-                name="reaction-time"
-                options={{
-                    animation: 'slide_from_bottom',
-                    presentation: 'card',
+        <>
+            <StatusBar style={isDark ? 'light' : 'dark'} backgroundColor={colors.background} />
+            <Stack
+                screenOptions={{
+                    headerShown: false,
+                    animation: 'slide_from_right',
+                    animationDuration: 300,
+                    gestureEnabled: true,
+                    gestureDirection: 'horizontal',
+                    contentStyle: { backgroundColor: colors.background },
                 }}
-            />
-            <Stack.Screen
-                name="memory-test"
-                options={{
-                    animation: 'slide_from_bottom',
-                    presentation: 'card',
-                }}
-            />
-            <Stack.Screen
-                name="visual-memory"
-                options={{
-                    animation: 'slide_from_bottom',
-                    presentation: 'card',
-                }}
-            />
-            <Stack.Screen
-                name="typing-test"
-                options={{
-                    animation: 'slide_from_bottom',
-                    presentation: 'card',
-                }}
-            />
-        </Stack>
+            >
+                <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
+                <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+                <Stack.Screen
+                    name="reaction-time"
+                    options={{
+                        animation: 'slide_from_bottom',
+                        presentation: 'card',
+                    }}
+                />
+                <Stack.Screen
+                    name="memory-test"
+                    options={{
+                        animation: 'slide_from_bottom',
+                        presentation: 'card',
+                    }}
+                />
+                <Stack.Screen
+                    name="visual-memory"
+                    options={{
+                        animation: 'slide_from_bottom',
+                        presentation: 'card',
+                    }}
+                />
+                <Stack.Screen
+                    name="typing-test"
+                    options={{
+                        animation: 'slide_from_bottom',
+                        presentation: 'card',
+                    }}
+                />
+            </Stack>
+        </>
     );
 }
 
 export default function RootLayout() {
     return (
         <QueryClientProvider client={queryClient}>
-            <AuthProvider>
-                <ScoreProvider>
-                    <ErrorBoundary>
-                        <AuthenticatedApp />
-                    </ErrorBoundary>
-                </ScoreProvider>
-            </AuthProvider>
+            <ThemeProvider>
+                <AuthProvider>
+                    <ScoreProvider>
+                        <ErrorBoundary>
+                            <AuthenticatedApp />
+                        </ErrorBoundary>
+                    </ScoreProvider>
+                </AuthProvider>
+            </ThemeProvider>
         </QueryClientProvider>
     );
 }
@@ -128,12 +136,11 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: '#0f172a',
     },
     loadingText: {
         marginTop: 16,
-        color: '#94a3b8',
         fontSize: 16,
     },
 });
+
 

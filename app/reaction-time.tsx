@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ChevronLeft, Zap, Timer, Trophy, RotateCcw, AlertCircle } from 'lucide-react-native';
 import { useScores } from '../context/ScoreContext';
+import { useTheme } from '../context/ThemeContext';
 
 type GameState = 'waiting' | 'ready' | 'go' | 'result' | 'failed' | 'timeout';
 
@@ -13,6 +14,7 @@ export default function ReactionTimeScreen() {
     const [reactionTime, setReactionTime] = useState<number | null>(null);
     const router = useRouter();
     const { saveScore, getHighScoresForUser } = useScores();
+    const { colors, isDark } = useTheme();
     const timerRef = useRef<NodeJS.Timeout | null>(null);
     const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -69,43 +71,48 @@ export default function ReactionTimeScreen() {
 
     const getStyle = () => {
         switch (gameState) {
-            case 'ready': return styles.ready;
-            case 'go': return styles.go;
-            case 'failed': return styles.failed;
-            case 'timeout': return styles.failed; // Reuse failed color for timeout
-            default: return styles.waiting;
+            case 'ready': return { backgroundColor: colors.danger };
+            case 'go': return { backgroundColor: colors.success };
+            case 'failed': return { backgroundColor: colors.card };
+            case 'timeout': return { backgroundColor: colors.card };
+            case 'result': return { backgroundColor: colors.background };
+            default: return { backgroundColor: colors.primary };
         }
     };
 
     const renderContent = () => {
+        const textColor = (gameState === 'result' || gameState === 'failed' || gameState === 'timeout') ? colors.text : '#fff';
+        const subTextColor = (gameState === 'result' || gameState === 'failed' || gameState === 'timeout') ? colors.textSecondary : 'rgba(255,255,255,0.9)';
+        const iconColor = (gameState === 'result' || gameState === 'failed' || gameState === 'timeout') ? colors.text : '#fff';
+
         switch (gameState) {
             case 'waiting':
                 return (
                     <View style={styles.centerContent}>
-                        <Zap size={80} color="#fff" />
-                        <Text style={styles.mainTitle}>Reaction Time Test</Text>
-                        <Text style={styles.description}>When the red box turns green, tap as quickly as you can.</Text>
-                        <Text style={styles.tapPrompt}>Tap anywhere to start</Text>
+                        <Zap size={80} color={iconColor} />
+                        <Text style={[styles.mainTitle, { color: textColor }]}>Reaction Time Test</Text>
+                        <Text style={[styles.description, { color: subTextColor }]}>When the red box turns green, tap as quickly as you can.</Text>
+                        <Text style={[styles.tapPrompt, { color: subTextColor }]}>Tap anywhere to start</Text>
                     </View>
                 );
             case 'ready':
                 return (
                     <View style={styles.centerContent}>
-                        <Text style={styles.statusTitle}>Wait for green...</Text>
+                        <Text style={[styles.statusTitle, { color: '#fff' }]}>Wait for green...</Text>
                     </View>
                 );
             case 'go':
                 return (
                     <View style={styles.centerContent}>
-                        <Text style={styles.statusTitle}>TAP!</Text>
+                        <Text style={[styles.statusTitle, { color: '#fff' }]}>TAP!</Text>
                     </View>
                 );
             case 'result':
                 return (
                     <View style={styles.centerContent}>
-                        <Timer size={80} color="#fff" />
-                        <Text style={styles.resultTime}>{reactionTime}ms</Text>
-                        <Text style={styles.tapPrompt}>Tap to try again</Text>
+                        <Timer size={80} color={colors.primary} />
+                        <Text style={[styles.resultTime, { color: colors.text }]}>{reactionTime}ms</Text>
+                        <Text style={[styles.tapPrompt, { color: colors.textSecondary }]}>Tap to try again</Text>
                         {highScore && reactionTime && reactionTime <= highScore && (
                             <View style={styles.highScoreBadge}>
                                 <Trophy size={16} color="#fbbf24" />
@@ -117,18 +124,18 @@ export default function ReactionTimeScreen() {
             case 'failed':
                 return (
                     <View style={styles.centerContent}>
-                        <AlertCircle size={80} color="#fff" />
-                        <Text style={styles.statusTitle}>Too soon!</Text>
-                        <Text style={styles.tapPrompt}>Tap to try again</Text>
+                        <AlertCircle size={80} color={colors.danger} />
+                        <Text style={[styles.statusTitle, { color: colors.text }]}>Too soon!</Text>
+                        <Text style={[styles.tapPrompt, { color: colors.textSecondary }]}>Tap to try again</Text>
                     </View>
                 );
             case 'timeout':
                 return (
                     <View style={styles.centerContent}>
-                        <AlertCircle size={80} color="#fff" />
-                        <Text style={styles.statusTitle}>Too slow!</Text>
-                        <Text style={styles.description}>You took longer than 5 seconds.</Text>
-                        <Text style={styles.tapPrompt}>Tap to try again</Text>
+                        <AlertCircle size={80} color={colors.danger} />
+                        <Text style={[styles.statusTitle, { color: colors.text }]}>Too slow!</Text>
+                        <Text style={[styles.description, { color: colors.textSecondary }]}>You took longer than 5 seconds.</Text>
+                        <Text style={[styles.tapPrompt, { color: colors.textSecondary }]}>Tap to try again</Text>
                     </View>
                 );
         }
@@ -138,14 +145,14 @@ export default function ReactionTimeScreen() {
         <SafeAreaView style={[styles.container, getStyle()]}>
             <TouchableOpacity activeOpacity={1} style={styles.touchArea} onPress={handlePress}>
                 <View style={styles.header}>
-                    <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-                        <ChevronLeft color="#fff" size={24} />
+                    <TouchableOpacity style={[styles.backButton, { backgroundColor: colors.background + '40' }]} onPress={() => router.back()}>
+                        <ChevronLeft color={gameState === 'result' || gameState === 'failed' || gameState === 'timeout' ? colors.text : '#fff'} size={24} />
                     </TouchableOpacity>
                     <View style={styles.headerStats}>
                         {highScore !== undefined && (
-                            <View style={styles.statItem}>
-                                <Trophy size={14} color="#94a3b8" />
-                                <Text style={styles.statValue}>{highScore}ms</Text>
+                            <View style={[styles.statItem, { backgroundColor: colors.background + '40' }]}>
+                                <Trophy size={14} color={gameState === 'result' || gameState === 'failed' || gameState === 'timeout' ? colors.text : '#fff'} />
+                                <Text style={[styles.statValue, { color: gameState === 'result' || gameState === 'failed' || gameState === 'timeout' ? colors.text : '#fff' }]}>{highScore}ms</Text>
                             </View>
                         )}
                     </View>
@@ -164,18 +171,6 @@ const styles = StyleSheet.create({
     touchArea: {
         flex: 1,
     },
-    waiting: {
-        backgroundColor: '#2b87f4',
-    },
-    ready: {
-        backgroundColor: '#ce2636',
-    },
-    go: {
-        backgroundColor: '#4bdb6a',
-    },
-    failed: {
-        backgroundColor: '#334155',
-    },
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -187,7 +182,6 @@ const styles = StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 20,
-        backgroundColor: 'rgba(255,255,255,0.2)',
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -197,13 +191,11 @@ const styles = StyleSheet.create({
     statItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(255,255,255,0.2)',
         paddingHorizontal: 12,
         paddingVertical: 6,
         borderRadius: 16,
     },
     statValue: {
-        color: '#fff',
         fontSize: 14,
         fontWeight: 'bold',
         marginLeft: 6,

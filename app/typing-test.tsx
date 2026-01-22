@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ChevronLeft, Type, Trophy, RotateCcw, Clock } from 'lucide-react-native';
 import { useScores } from '../context/ScoreContext';
+import { useTheme } from '../context/ThemeContext';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const TEST_DURATION = 30; // seconds
@@ -38,6 +39,7 @@ export default function TypingTestScreen() {
 
     const router = useRouter();
     const { saveScore, getHighScoresForUser } = useScores();
+    const { colors, isDark } = useTheme();
     const highScore = getHighScoresForUser('typing');
 
     const inputRef = useRef<TextInput>(null);
@@ -163,9 +165,9 @@ export default function TypingTestScreen() {
         const typed = inputValue;
 
         return currentWord.split('').map((char, i) => {
-            let color = '#94a3b8'; // default gray
+            let color = colors.textSecondary; // default gray
             if (i < typed.length) {
-                color = typed[i] === char ? '#10b981' : '#ef4444'; // green or red
+                color = typed[i] === char ? colors.success : colors.danger; // green or red
             }
             return { char, color };
         });
@@ -177,12 +179,12 @@ export default function TypingTestScreen() {
                 return (
                     <View style={styles.mainContent}>
                         <View style={styles.centerBox}>
-                            <Type size={80} color="#fff" />
-                            <Text style={styles.mainTitle}>Typing Test</Text>
-                            <Text style={styles.description}>
+                            <Type size={80} color={colors.primary} />
+                            <Text style={[styles.mainTitle, { color: colors.text }]}>Typing Test</Text>
+                            <Text style={[styles.description, { color: colors.textSecondary }]}>
                                 Type as many words as you can in {TEST_DURATION} seconds.
                             </Text>
-                            <TouchableOpacity style={styles.primaryButton} onPress={startGame}>
+                            <TouchableOpacity style={[styles.primaryButton, { backgroundColor: colors.primary }]} onPress={startGame}>
                                 <Text style={styles.buttonText}>Start Test</Text>
                             </TouchableOpacity>
                         </View>
@@ -193,8 +195,8 @@ export default function TypingTestScreen() {
                 return (
                     <View style={styles.mainContent}>
                         <View style={styles.centerBox}>
-                            <Text style={styles.countdownText}>{countdown}</Text>
-                            <Text style={styles.countdownHint}>Get ready...</Text>
+                            <Text style={[styles.countdownText, { color: colors.text }]}>{countdown}</Text>
+                            <Text style={[styles.countdownHint, { color: colors.textSecondary }]}>Get ready...</Text>
                         </View>
                     </View>
                 );
@@ -210,22 +212,23 @@ export default function TypingTestScreen() {
 
                         <View style={styles.statsRow}>
                             <View style={styles.statBox}>
-                                <Text style={styles.statLabel}>Correct</Text>
-                                <Text style={[styles.statNumber, { color: '#10b981' }]}>{correctWords}</Text>
+                                <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Correct</Text>
+                                <Text style={[styles.statNumber, { color: colors.success }]}>{correctWords}</Text>
                             </View>
                             <View style={styles.statBox}>
-                                <Text style={styles.statLabel}>Wrong</Text>
-                                <Text style={[styles.statNumber, { color: '#ef4444' }]}>{incorrectWords}</Text>
+                                <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Wrong</Text>
+                                <Text style={[styles.statNumber, { color: colors.danger }]}>{incorrectWords}</Text>
                             </View>
                         </View>
 
-                        <View style={styles.wordDisplayContainer}>
+                        <View style={[styles.wordDisplayContainer, { backgroundColor: colors.card }]}>
                             <View style={styles.wordsPreview}>
                                 {words.slice(currentWordIndex, currentWordIndex + 5).map((word, i) => (
                                     <Text
                                         key={i}
                                         style={[
                                             styles.previewWord,
+                                            { color: i === 0 ? colors.text : colors.textSecondary + '80' },
                                             i === 0 && styles.currentWord
                                         ]}
                                     >
@@ -243,13 +246,13 @@ export default function TypingTestScreen() {
                         <TextInput
                             ref={inputRef}
                             testID="typing-input"
-                            style={styles.textInput}
+                            style={[styles.textInput, { backgroundColor: colors.card, color: colors.text, borderColor: colors.border }]}
                             value={inputValue}
                             onChangeText={handleInputChange}
                             autoCapitalize="none"
                             autoCorrect={false}
                             placeholder="Type here..."
-                            placeholderTextColor="#475569"
+                            placeholderTextColor={colors.textSecondary}
                         />
                     </View>
                 );
@@ -259,17 +262,17 @@ export default function TypingTestScreen() {
                     <View style={styles.mainContent}>
                         <View style={styles.centerBox}>
                             <Trophy size={80} color="#fbbf24" />
-                            <Text style={styles.resultWpm}>{wpm} WPM</Text>
-                            <Text style={styles.resultAccuracy}>{accuracy}% Accuracy</Text>
+                            <Text style={[styles.resultWpm, { color: colors.text }]}>{wpm} WPM</Text>
+                            <Text style={[styles.resultAccuracy, { color: colors.textSecondary }]}>{accuracy}% Accuracy</Text>
 
                             <View style={styles.resultStats}>
                                 <View style={styles.resultStatItem}>
-                                    <Text style={styles.resultStatLabel}>Correct</Text>
-                                    <Text style={[styles.resultStatValue, { color: '#10b981' }]}>{correctWords}</Text>
+                                    <Text style={[styles.resultStatLabel, { color: colors.textSecondary }]}>Correct</Text>
+                                    <Text style={[styles.resultStatValue, { color: colors.success }]}>{correctWords}</Text>
                                 </View>
                                 <View style={styles.resultStatItem}>
-                                    <Text style={styles.resultStatLabel}>Wrong</Text>
-                                    <Text style={[styles.resultStatValue, { color: '#ef4444' }]}>{incorrectWords}</Text>
+                                    <Text style={[styles.resultStatLabel, { color: colors.textSecondary }]}>Wrong</Text>
+                                    <Text style={[styles.resultStatValue, { color: colors.danger }]}>{incorrectWords}</Text>
                                 </View>
                             </View>
 
@@ -280,7 +283,7 @@ export default function TypingTestScreen() {
                                 </View>
                             )}
 
-                            <TouchableOpacity style={styles.primaryButton} onPress={startGame}>
+                            <TouchableOpacity style={[styles.primaryButton, { backgroundColor: colors.primary }]} onPress={startGame}>
                                 <RotateCcw size={20} color="#fff" style={{ marginRight: 8 }} />
                                 <Text style={styles.buttonText}>Try Again</Text>
                             </TouchableOpacity>
@@ -291,10 +294,10 @@ export default function TypingTestScreen() {
     };
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
             <View style={styles.header}>
-                <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-                    <ChevronLeft color="#fff" size={24} />
+                <TouchableOpacity style={[styles.backButton, { backgroundColor: colors.card }]} onPress={() => router.back()}>
+                    <ChevronLeft color={colors.text} size={24} />
                 </TouchableOpacity>
                 <View style={styles.headerStats}>
                     {highScore !== undefined && (
@@ -314,7 +317,6 @@ export default function TypingTestScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#0f172a',
     },
     header: {
         flexDirection: 'row',
@@ -327,7 +329,6 @@ const styles = StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 20,
-        backgroundColor: 'rgba(255,255,255,0.1)',
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -363,19 +364,16 @@ const styles = StyleSheet.create({
     mainTitle: {
         fontSize: 32,
         fontWeight: 'bold',
-        color: '#fff',
         marginTop: 24,
         textAlign: 'center',
     },
     description: {
         fontSize: 18,
-        color: '#94a3b8',
         textAlign: 'center',
         marginTop: 12,
         lineHeight: 26,
     },
     primaryButton: {
-        backgroundColor: '#8b5cf6',
         paddingHorizontal: 32,
         paddingVertical: 16,
         borderRadius: 16,
@@ -396,11 +394,9 @@ const styles = StyleSheet.create({
     countdownText: {
         fontSize: 120,
         fontWeight: 'bold',
-        color: '#fff',
     },
     countdownHint: {
         fontSize: 24,
-        color: '#94a3b8',
         marginTop: 16,
     },
     timerContainer: {
@@ -426,7 +422,6 @@ const styles = StyleSheet.create({
     },
     statLabel: {
         fontSize: 12,
-        color: '#64748b',
         textTransform: 'uppercase',
         letterSpacing: 1,
     },
@@ -435,7 +430,6 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
     },
     wordDisplayContainer: {
-        backgroundColor: '#1e293b',
         borderRadius: 16,
         padding: 24,
         marginBottom: 24,
@@ -449,32 +443,25 @@ const styles = StyleSheet.create({
     },
     previewWord: {
         fontSize: 24,
-        color: '#475569',
         fontFamily: 'monospace',
     },
     currentWord: {
-        color: '#fff',
         fontWeight: 'bold',
     },
     textInput: {
-        backgroundColor: '#1e293b',
         borderRadius: 16,
         padding: 20,
         fontSize: 20,
-        color: '#fff',
         textAlign: 'center',
         borderWidth: 2,
-        borderColor: '#334155',
     },
     resultWpm: {
         fontSize: 64,
         fontWeight: 'bold',
-        color: '#fff',
         marginTop: 16,
     },
     resultAccuracy: {
         fontSize: 24,
-        color: '#94a3b8',
         marginTop: 8,
     },
     resultStats: {
@@ -487,7 +474,6 @@ const styles = StyleSheet.create({
     },
     resultStatLabel: {
         fontSize: 14,
-        color: '#64748b',
         textTransform: 'uppercase',
         letterSpacing: 1,
     },
