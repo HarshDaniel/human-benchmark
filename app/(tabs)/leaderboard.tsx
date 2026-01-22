@@ -1,0 +1,268 @@
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useQuery } from '@tanstack/react-query';
+import { Trophy, Medal, Award, Zap, Brain, Eye, Keyboard } from 'lucide-react-native';
+import { API_URL } from '../../constants/Config';
+import { useAuth } from '../../context/AuthContext';
+
+interface LeaderboardEntry {
+    rank: number;
+    username: string;
+    score: number;
+}
+
+const GAMES = [
+    { id: 'reaction', name: 'Reaction', icon: Zap, color: '#f59e0b', unit: 'ms', lowerIsBetter: true },
+    { id: 'memory', name: 'Memory', icon: Brain, color: '#3b82f6', unit: 'level', lowerIsBetter: false },
+    { id: 'visual', name: 'Visual', icon: Eye, color: '#8b5cf6', unit: 'level', lowerIsBetter: false },
+    { id: 'typing', name: 'Typing', icon: Keyboard, color: '#10b981', unit: 'WPM', lowerIsBetter: false },
+];
+
+export default function LeaderboardScreen() {
+    const [selectedGame, setSelectedGame] = useState(GAMES[0]);
+    const { user } = useAuth();
+
+    const { data: leaderboard, isLoading, error } = useQuery<LeaderboardEntry[]>({
+        queryKey: ['leaderboard', selectedGame.id],
+        queryFn: async () => {
+            const response = await fetch(`${API_URL}/leaderboard/${selectedGame.id}`);
+            if (!response.ok) throw new Error('Failed to fetch leaderboard');
+            return response.json();
+        },
+        staleTime: 30000, // Cache for 30 seconds
+    });
+
+    const formatScore = (score: number) => {
+        if (selectedGame.lowerIsBetter) {
+            return `${score}${selectedGame.unit}`;
+        }
+        return `${score} ${selectedGame.unit}`;
+    };
+
+    const getRankIcon = (rank: number) => {
+        switch (rank) {
+            case 1:
+                return <Trophy size={24} color="#fbbf24" />;
+            case 2:
+                return <Medal size={24} color="#9ca3af" />;
+            case 3:
+                return <Award size={24} color="#cd7f32" />;
+            default:
+                return (
+                    <View style={styles.rankNumber}>
+                        <Text style={styles.rankNumberText}>{rank}</Text>
+                    </View>
+                );
+        }
+    };
+
+    const renderItem = ({ item }: { item: LeaderboardEntry }) => {
+        const isCurrentUser = item.username === user;
+
+        return (
+            <View style={[styles.leaderboardItem, isCurrentUser && styles.currentUserItem]}>
+                <View style={styles.rankContainer}>{getRankIcon(item.rank)}</View>
+                <View style={styles.userInfo}>
+                    <Text style={[styles.username, isCurrentUser && styles.currentUserText]}>
+                        {item.username}
+                        {isCurrentUser && ' (You)'}
+                    </Text>
+                </View>
+                <Text style={[styles.score, { color: selectedGame.color }]}>{formatScore(item.score)}</Text>
+            </View>
+        );
+    };
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <View style={styles.header}>
+                <Trophy size={28} color="#fbbf24" />
+                <Text style={styles.title}>Leaderboards</Text>
+            </View>
+
+            <View style={styles.gameSelector}>
+                {GAMES.map((game) => (
+                    <TouchableOpacity
+                        key={game.id}
+                        style={[
+                            styles.gameTab,
+                            selectedGame.id === game.id && { backgroundColor: game.color + '30', borderColor: game.color },
+                        ]}
+                        onPress={() => setSelectedGame(game)}
+                    >
+                        <game.icon
+                            size={20}
+                            color={selectedGame.id === game.id ? game.color : '#64748b'}
+                        />
+                        <Text
+                            style={[
+                                styles.gameTabText,
+                                selectedGame.id === game.id && { color: game.color },
+                            ]}
+                        >
+                            {game.name}
+                        </Text>
+                    </TouchableOpacity>
+                ))}
+            </View>
+
+            <View style={styles.content}>
+                {isLoading ? (
+                    <View style={styles.loadingContainer}>
+                        <ActivityIndicator size="large" color={selectedGame.color} />
+                        <Text style={styles.loadingText}>Loading leaderboard...</Text>
+                    </View>
+                ) : error ? (
+                    <View style={styles.errorContainer}>
+                        <Text style={styles.errorText}>Failed to load leaderboard</Text>
+                    </View>
+                ) : leaderboard && leaderboard.length > 0 ? (
+                    <FlatList
+                        data={leaderboard}
+                        renderItem={renderItem}
+                        keyExtractor={(item) => `${item.rank}-${item.username}`}
+                        contentContainerStyle={styles.listContent}
+                        showsVerticalScrollIndicator={false}
+                    />
+                ) : (
+                    <View style={styles.emptyContainer}>
+                        <selectedGame.icon size={48} color="#64748b" />
+                        <Text style={styles.emptyText}>No scores yet</Text>
+                        <Text style={styles.emptySubtext}>Be the first to play!</Text>
+                    </View>
+                )}
+            </View>
+        </SafeAreaView>
+    );
+}
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#0f172a',
+    },
+    header: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 16,
+        gap: 12,
+    },
+    title: {
+        fontSize: 28,
+        fontWeight: 'bold',
+        color: '#fff',
+    },
+    gameSelector: {
+        flexDirection: 'row',
+        paddingHorizontal: 16,
+        gap: 8,
+        marginBottom: 16,
+    },
+    gameTab: {
+        flex: 1,
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 12,
+        paddingHorizontal: 8,
+        borderRadius: 12,
+        backgroundColor: '#1e293b',
+        borderWidth: 1,
+        borderColor: 'transparent',
+        gap: 4,
+    },
+    gameTabText: {
+        fontSize: 12,
+        fontWeight: '600',
+        color: '#64748b',
+    },
+    content: {
+        flex: 1,
+        paddingHorizontal: 16,
+    },
+    loadingContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 12,
+    },
+    loadingText: {
+        color: '#64748b',
+        fontSize: 16,
+    },
+    errorContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    errorText: {
+        color: '#ef4444',
+        fontSize: 16,
+    },
+    emptyContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 12,
+    },
+    emptyText: {
+        color: '#94a3b8',
+        fontSize: 18,
+        fontWeight: '600',
+    },
+    emptySubtext: {
+        color: '#64748b',
+        fontSize: 14,
+    },
+    listContent: {
+        paddingBottom: 20,
+    },
+    leaderboardItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#1e293b',
+        borderRadius: 12,
+        padding: 16,
+        marginBottom: 8,
+    },
+    currentUserItem: {
+        borderWidth: 1,
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    },
+    rankContainer: {
+        width: 40,
+        alignItems: 'center',
+    },
+    rankNumber: {
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        backgroundColor: '#334155',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    rankNumberText: {
+        color: '#94a3b8',
+        fontSize: 14,
+        fontWeight: 'bold',
+    },
+    userInfo: {
+        flex: 1,
+        marginLeft: 12,
+    },
+    username: {
+        color: '#fff',
+        fontSize: 16,
+        fontWeight: '600',
+    },
+    currentUserText: {
+        color: '#3b82f6',
+    },
+    score: {
+        fontSize: 16,
+        fontWeight: 'bold',
+    },
+});

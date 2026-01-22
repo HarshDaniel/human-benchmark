@@ -1,0 +1,230 @@
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, DataSource } from 'typeorm';
+import { User } from '../users/user.entity';
+import { Score } from '../scores/score.entity';
+import * as bcrypt from 'bcryptjs';
+
+@Injectable()
+export class AdminService {
+    constructor(
+        @InjectRepository(User)
+        private usersRepository: Repository<User>,
+        @InjectRepository(Score)
+        private scoresRepository: Repository<Score>,
+        private dataSource: DataSource,
+    ) { }
+
+    async getStats() {
+        const q = (sql: string, params: any[] = []) => this.dataSource.query(sql, params);
+
+        const userCount = await q('SELECT COUNT(*) as count FROM users');
+        const scoreCount = await q('SELECT COUNT(*) as count FROM scores');
+        const adminCount = await q('SELECT COUNT(*) as count FROM users WHERE is_admin = 1');
+
+        const gameStats = await q(`
+            SELECT gameId, 
+                   COUNT(*) as plays, 
+                   AVG(score) as avgScore,
+                   MIN(score) as minScore,
+                   MAX(score) as maxScore
+            FROM scores 
+            GROUP BY gameId
+        `);
+
+        const recentUsers = await q(`
+            SELECT username, created_at 
+            FROM users 
+            ORDER BY created_at DESC 
+            LIMIT 5
+        `);
+
+        const sevenDaysAgo = Math.floor(Date.now() / 1000) - (7 * 24 * 60 * 60);
+
+        const dailyRegistrations = await q(`
+            SELECT date(created_at, 'unixepoch') as date, COUNT(*) as count
+            FROM users
+            WHERE created_at >= ?
+            GROUP BY date(created_at, 'unixepoch')
+            ORDER BY date ASC
+        `, [sevenDaysAgo]);
+
+        const dailyScores = await q(`
+            SELECT date(timestamp / 1000, 'unixepoch') as date, COUNT(*) as count
+            FROM scores
+            WHERE timestamp >= ?
+            GROUP BY date(timestamp / 1000, 'unixepoch')
+            ORDER BY date ASC
+        `, [sevenDaysAgo * 1000]);
+
+        const gamePopularity = await q(`
+            SELECT gameId, COUNT(*) as count
+            FROM scores
+            GROUP BY gameId
+            ORDER BY count DESC
+        `);
+
+        const topPerformers = await q(`
+            SELECT s.gameId, s.username, s.score
+            FROM scores s
+            INNER JOIN (
+                SELECT gameId, 
+                       CASE WHEN gameId = 'reaction' THEN MIN(score) ELSE MAX(score) END as bestScore
+                FROM scores
+                GROUP BY gameId
+            ) best ON s.gameId = best.gameId AND s.score = best.bestScore
+            GROUP BY s.gameId
+        `);
+
+        const scoresTrend = await q(`
+            SELECT 
+                date(timestamp / 1000, 'unixepoch') as date,
+                gameId,
+                AVG(score) as avgScore,
+                COUNT(*) as count
+            FROM scores
+            WHERE timestamp >= ?
+            GROUP BY date(timestamp / 1000, 'unixepoch'), gameId
+            ORDER BY date ASC
+        `, [sevenDaysAgo * 1000]);
+
+        return {
+            users: userCount[0].count,
+            scores: scoreCount[0].count,
+            admins: adminCount[0].count,
+            gameStats,
+            recentUsers,
+            dailyRegistrations,
+            dailyScores,
+            gamePopularity,
+            topPerformers,
+            scoresTrend,
+        };
+    }
+
+    async getUsers(page: number, limit: number, search: string) {
+        const offset = (page - 1) * limit;
+        const q = (sql: string, params: any[] = []) => this.dataSource.query(sql, params);
+
+        let users, total;
+        if (search) {
+            users = await q(`
+                SELECT id, username, email, is_admin, created_at,
+                       (SELECT COUNT(*) FROM scores WHERE scores.username = users.username) as score_count
+                FROM users 
+                WHERE username LIKE ? OR email LIKE ?
+                ORDER BY created_at DESC
+                LIMIT ? OFFSET ?
+            `, [`%${search}%`, `%${search}%`, limit, offset]);
+            total = await q(`
+                SELECT COUNT(*) as count FROM users 
+                WHERE username LIKE ? OR email LIKE ?
+            `, [`%${search}%`, `%${search}%`]);
+        } else {
+            users = await q(`
+                SELECT id, username, email, is_admin, created_at,
+                       (SELECT COUNT(*) FROM scores WHERE scores.username = users.username) as score_count
+                FROM users 
+                ORDER BY created_at DESC
+                LIMIT ? OFFSET ?
+            `, [limit, offset]);
+            total = await q('SELECT COUNT(*) as count FROM users');
+        }
+
+        return {
+            users,
+            pagination: {
+                page,
+                limit,
+                total: total[0].count,
+                pages: Math.ceil(total[0].count / limit),
+            },
+        };
+    }
+
+    async getUserById(id: number) {
+        const q = (sql: string, params: any[] = []) => this.dataSource.query(sql, params);
+        const result = await q(`
+            SELECT id, username, email, is_admin, created_at,
+                   (SELECT COUNT(*) FROM scores WHERE scores.username = users.username) as score_count
+            FROM users WHERE id = ?
+        `, [id]);
+        return result[0] || null;
+    }
+
+    async createUser(data: any): Promise<User> {
+        const hashedPassword = await bcrypt.hash(data.password, 10);
+        const user = this.usersRepository.create({
+            ...data,
+            password: hashedPassword,
+            isAdmin: data.isAdmin ? 1 : 0,
+        });
+        return await this.usersRepository.save(user) as unknown as User;
+    }
+
+    async updateUser(id: number, data: { username?: string; email?: string; password?: string }) {
+        const user = await this.usersRepository.findOne({ where: { id } });
+        if (!user) throw new Error('User not found');
+
+        // Check if new username is taken
+        if (data.username && data.username !== user.username) {
+            const existing = await this.usersRepository.findOne({
+                where: { username: data.username },
+            });
+            if (existing) throw new Error('Username already taken');
+
+            // Update scores to new username
+            await this.dataSource.query('UPDATE scores SET username = ? WHERE username = ?', [
+                data.username,
+                user.username,
+            ]);
+            user.username = data.username;
+        }
+
+        if (data.email !== undefined) {
+            user.email = data.email ?? '';
+        }
+
+        if (data.password) {
+            user.password = await bcrypt.hash(data.password, 10);
+        }
+
+        return this.usersRepository.save(user);
+    }
+
+    async deleteUser(id: number) {
+        const user = await this.usersRepository.findOne({ where: { id } });
+        if (!user) throw new Error('User not found');
+
+        const queryRunner = this.dataSource.createQueryRunner();
+        await queryRunner.connect();
+        await queryRunner.startTransaction();
+
+        try {
+            await queryRunner.manager.delete(Score, { username: user.username });
+            await queryRunner.manager.delete(User, { id });
+            await queryRunner.commitTransaction();
+            return user;
+        } catch (err) {
+            await queryRunner.rollbackTransaction();
+            throw err;
+        } finally {
+            await queryRunner.release();
+        }
+    }
+
+    async toggleAdmin(id: number) {
+        const user = await this.usersRepository.findOne({ where: { id } });
+        if (!user) throw new Error('User not found');
+        user.isAdmin = user.isAdmin ? 0 : 1;
+        return this.usersRepository.save(user);
+    }
+
+    async resetUserProgress(id: number) {
+        const user = await this.usersRepository.findOne({ where: { id } });
+        if (!user) throw new Error('User not found');
+
+        const result = await this.scoresRepository.delete({ username: user.username });
+        return { deletedCount: result.affected || 0 };
+    }
+}
