@@ -90,8 +90,8 @@ describe('MemoryTestScreen', () => {
             jest.advanceTimersByTime(2000);
         });
 
-        // Tap the correct cell (index 6)
-        fireEvent.press(getByTestId('cell-6'));
+        // Tap the correct cell (index 14 because 0.4 * 36 = 14.4)
+        fireEvent.press(getByTestId('cell-14'));
 
         // Level should advance after a delay
         act(() => {

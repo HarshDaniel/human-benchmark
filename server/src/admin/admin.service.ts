@@ -25,9 +25,9 @@ export class AdminService {
         const gameStats = await q(`
             SELECT "gameId", 
                    COUNT(*) as plays, 
-                   AVG(score) as avgScore,
-                   MIN(score) as minScore,
-                   MAX(score) as maxScore
+                   AVG(score) as "avgScore",
+                   MIN(score) as "minScore",
+                   MAX(score) as "maxScore"
             FROM scores 
             GROUP BY "gameId"
         `);
@@ -42,23 +42,23 @@ export class AdminService {
         const sevenDaysAgo = Math.floor(Date.now() / 1000) - (7 * 24 * 60 * 60);
 
         const dailyRegistrations = await q(`
-            SELECT to_timestamp(created_at)::date as date, COUNT(*) as count
+            SELECT TO_CHAR(to_timestamp(created_at), 'YYYY-MM-DD') as date, COUNT(*)::int as count
             FROM users
             WHERE created_at >= $1
-            GROUP BY to_timestamp(created_at)::date
+            GROUP BY TO_CHAR(to_timestamp(created_at), 'YYYY-MM-DD')
             ORDER BY date ASC
         `, [sevenDaysAgo]);
 
         const dailyScores = await q(`
-            SELECT to_timestamp(timestamp / 1000.0)::date as date, COUNT(*) as count
+            SELECT TO_CHAR(to_timestamp(timestamp / 1000.0), 'YYYY-MM-DD') as date, COUNT(*)::int as count
             FROM scores
             WHERE timestamp >= $1
-            GROUP BY to_timestamp(timestamp / 1000.0)::date
+            GROUP BY TO_CHAR(to_timestamp(timestamp / 1000.0), 'YYYY-MM-DD')
             ORDER BY date ASC
         `, [sevenDaysAgo * 1000]);
 
         const gamePopularity = await q(`
-            SELECT "gameId", COUNT(*) as count
+            SELECT "gameId", COUNT(*)::int as count
             FROM scores
             GROUP BY "gameId"
             ORDER BY count DESC
@@ -77,13 +77,13 @@ export class AdminService {
 
         const scoresTrend = await q(`
             SELECT 
-                to_timestamp(timestamp / 1000.0)::date as date,
+                TO_CHAR(to_timestamp(timestamp / 1000.0), 'YYYY-MM-DD') as date,
                 "gameId",
-                AVG(score) as avgScore,
-                COUNT(*) as count
+                AVG(score) as "avgScore",
+                COUNT(*)::int as count
             FROM scores
             WHERE timestamp >= $1
-            GROUP BY to_timestamp(timestamp / 1000.0)::date, "gameId"
+            GROUP BY TO_CHAR(to_timestamp(timestamp / 1000.0), 'YYYY-MM-DD'), "gameId"
             ORDER BY date ASC
         `, [sevenDaysAgo * 1000]);
 
