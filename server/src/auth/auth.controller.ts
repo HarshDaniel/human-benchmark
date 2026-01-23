@@ -35,7 +35,7 @@ export class AuthController {
         try {
             return await this.authService.register(req.username, req.email, req.password);
         } catch (error) {
-            if (error.code === 'SQLITE_CONSTRAINT' || error.message.includes('UNIQUE')) { // TypeORM error for existing
+            if (error.code === '23505' || error.message.includes('unique')) { // Postgres (23505) or general unique error
                 throw new BadRequestException('Username already exists');
             }
             throw error;

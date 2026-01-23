@@ -63,7 +63,7 @@ export class ScoresService {
         const results = await this.dataSource.query(`
             SELECT username, ${higherIsBetter ? 'MAX' : 'MIN'}(score) as score
             FROM scores
-            WHERE gameId = ?
+            WHERE "gameId" = $1
             GROUP BY username
             ORDER BY score ${orderDirection}
             LIMIT 10

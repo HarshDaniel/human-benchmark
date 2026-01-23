@@ -23,13 +23,13 @@ export class AdminService {
         const adminCount = await q('SELECT COUNT(*) as count FROM users WHERE is_admin = 1');
 
         const gameStats = await q(`
-            SELECT gameId, 
+            SELECT "gameId", 
                    COUNT(*) as plays, 
                    AVG(score) as avgScore,
                    MIN(score) as minScore,
                    MAX(score) as maxScore
             FROM scores 
-            GROUP BY gameId
+            GROUP BY "gameId"
         `);
 
         const recentUsers = await q(`
@@ -42,49 +42,48 @@ export class AdminService {
         const sevenDaysAgo = Math.floor(Date.now() / 1000) - (7 * 24 * 60 * 60);
 
         const dailyRegistrations = await q(`
-            SELECT date(created_at, 'unixepoch') as date, COUNT(*) as count
+            SELECT to_timestamp(created_at)::date as date, COUNT(*) as count
             FROM users
-            WHERE created_at >= ?
-            GROUP BY date(created_at, 'unixepoch')
+            WHERE created_at >= $1
+            GROUP BY to_timestamp(created_at)::date
             ORDER BY date ASC
         `, [sevenDaysAgo]);
 
         const dailyScores = await q(`
-            SELECT date(timestamp / 1000, 'unixepoch') as date, COUNT(*) as count
+            SELECT to_timestamp(timestamp / 1000.0)::date as date, COUNT(*) as count
             FROM scores
-            WHERE timestamp >= ?
-            GROUP BY date(timestamp / 1000, 'unixepoch')
+            WHERE timestamp >= $1
+            GROUP BY to_timestamp(timestamp / 1000.0)::date
             ORDER BY date ASC
         `, [sevenDaysAgo * 1000]);
 
         const gamePopularity = await q(`
-            SELECT gameId, COUNT(*) as count
+            SELECT "gameId", COUNT(*) as count
             FROM scores
-            GROUP BY gameId
+            GROUP BY "gameId"
             ORDER BY count DESC
         `);
 
         const topPerformers = await q(`
-            SELECT s.gameId, s.username, s.score
+            SELECT DISTINCT ON (s."gameId") s."gameId", s.username, s.score
             FROM scores s
             INNER JOIN (
-                SELECT gameId, 
-                       CASE WHEN gameId = 'reaction' THEN MIN(score) ELSE MAX(score) END as bestScore
+                SELECT "gameId", 
+                       CASE WHEN "gameId" = 'reaction' THEN MIN(score) ELSE MAX(score) END as bestScore
                 FROM scores
-                GROUP BY gameId
-            ) best ON s.gameId = best.gameId AND s.score = best.bestScore
-            GROUP BY s.gameId
+                GROUP BY "gameId"
+            ) best ON s."gameId" = best."gameId" AND s.score = best.bestScore
         `);
 
         const scoresTrend = await q(`
             SELECT 
-                date(timestamp / 1000, 'unixepoch') as date,
-                gameId,
+                to_timestamp(timestamp / 1000.0)::date as date,
+                "gameId",
                 AVG(score) as avgScore,
                 COUNT(*) as count
             FROM scores
-            WHERE timestamp >= ?
-            GROUP BY date(timestamp / 1000, 'unixepoch'), gameId
+            WHERE timestamp >= $1
+            GROUP BY to_timestamp(timestamp / 1000.0)::date, "gameId"
             ORDER BY date ASC
         `, [sevenDaysAgo * 1000]);
 
@@ -112,13 +111,13 @@ export class AdminService {
                 SELECT id, username, email, is_admin, created_at,
                        (SELECT COUNT(*) FROM scores WHERE scores.username = users.username) as score_count
                 FROM users 
-                WHERE username LIKE ? OR email LIKE ?
+                WHERE username LIKE $1 OR email LIKE $2
                 ORDER BY created_at DESC
-                LIMIT ? OFFSET ?
+                LIMIT $3 OFFSET $4
             `, [`%${search}%`, `%${search}%`, limit, offset]);
             total = await q(`
                 SELECT COUNT(*) as count FROM users 
-                WHERE username LIKE ? OR email LIKE ?
+                WHERE username LIKE $1 OR email LIKE $2
             `, [`%${search}%`, `%${search}%`]);
         } else {
             users = await q(`
@@ -126,7 +125,7 @@ export class AdminService {
                        (SELECT COUNT(*) FROM scores WHERE scores.username = users.username) as score_count
                 FROM users 
                 ORDER BY created_at DESC
-                LIMIT ? OFFSET ?
+                LIMIT $1 OFFSET $2
             `, [limit, offset]);
             total = await q('SELECT COUNT(*) as count FROM users');
         }
@@ -147,7 +146,7 @@ export class AdminService {
         const result = await q(`
             SELECT id, username, email, is_admin, created_at,
                    (SELECT COUNT(*) FROM scores WHERE scores.username = users.username) as score_count
-            FROM users WHERE id = ?
+            FROM users WHERE id = $1
         `, [id]);
         return result[0] || null;
     }
@@ -174,7 +173,7 @@ export class AdminService {
             if (existing) throw new Error('Username already taken');
 
             // Update scores to new username
-            await this.dataSource.query('UPDATE scores SET username = ? WHERE username = ?', [
+            await this.dataSource.query('UPDATE scores SET username = $1 WHERE username = $2', [
                 data.username,
                 user.username,
             ]);

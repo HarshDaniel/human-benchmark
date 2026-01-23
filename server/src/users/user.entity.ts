@@ -14,7 +14,7 @@ export class User {
   @Column()
   password: string;
 
-  @Column({ name: 'created_at', type: 'integer', default: () => "(strftime('%s', 'now'))" })
+  @Column({ name: 'created_at', type: 'integer', default: () => "CAST(EXTRACT(EPOCH FROM NOW()) AS INTEGER)" })
   createdAt: number;
 
   @Column({ name: 'is_admin', type: 'integer', default: 0 })

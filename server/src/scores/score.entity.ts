@@ -14,6 +14,12 @@ export class Score {
     @Column({ type: 'integer' })
     score: number;
 
-    @Column({ type: 'integer' })
+    @Column({
+        type: 'bigint',
+        transformer: {
+            to: (value: number) => value,
+            from: (value: string) => parseInt(value, 10),
+        },
+    })
     timestamp: number;
 }
