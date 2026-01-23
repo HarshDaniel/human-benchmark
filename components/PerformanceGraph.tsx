@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Dimensions, TouchableOpacity } from 'react-native';
+import React, { useMemo, useState, useCallback } from 'react';
+import { View, Text, StyleSheet, Dimensions, TouchableOpacity, LayoutAnimation, Platform, UIManager } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useScores } from '../context/ScoreContext';
@@ -14,17 +14,27 @@ interface PerformanceGraphProps {
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const GRAPH_WIDTH = SCREEN_WIDTH - 88; // Account for card padding
 
+// Enable LayoutAnimation on Android
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+    UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
 export default function PerformanceGraph({ gameId, color, unit }: PerformanceGraphProps) {
     const { scores } = useScores();
     const { colors, isDark } = useTheme();
     const [isCollapsed, setIsCollapsed] = useState(false);
+
+    const toggleCollapse = useCallback(() => {
+        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+        setIsCollapsed(!isCollapsed);
+    }, [isCollapsed]);
 
     const chartData = useMemo(() => {
         // Filter scores for this game
         const gameScores = scores
             .filter(s => s.gameId === gameId)
             .slice(0, 10) // Last 10 scores
-            .reverse(); // Oldest to newest for chart
+            .reverse(); // Oldest to newest for chronological display
 
         if (gameScores.length < 2) {
             return null;
@@ -68,7 +78,7 @@ export default function PerformanceGraph({ gameId, color, unit }: PerformanceGra
         <View style={[styles.container, { borderTopColor: colors.border }]}>
             <TouchableOpacity
                 style={styles.header}
-                onPress={() => setIsCollapsed(!isCollapsed)}
+                onPress={toggleCollapse}
                 activeOpacity={0.7}
             >
                 <View style={styles.headerLeft}>
@@ -134,6 +144,7 @@ export default function PerformanceGraph({ gameId, color, unit }: PerformanceGra
                             xAxisLabelTextStyle={{ color: colors.textSecondary, fontSize: 10 }}
                             isAnimated
                             animationDuration={800}
+                            scrollToEnd
                         />
                     </View>
 

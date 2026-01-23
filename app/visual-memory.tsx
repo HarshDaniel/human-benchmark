@@ -6,7 +6,7 @@ import { ChevronLeft, Eye, Trophy, RotateCcw, AlertCircle, Check } from 'lucide-
 import { useScores } from '../context/ScoreContext';
 import { useTheme } from '../context/ThemeContext';
 
-const GRID_SIZE = 10;
+const GRID_SIZE = 6;
 const TOTAL_CELLS = GRID_SIZE * GRID_SIZE;
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const GRID_PADDING = 8;
@@ -14,11 +14,11 @@ const CELL_GAP = 2;
 const GRID_WIDTH = Math.min(SCREEN_WIDTH - 32, 340);
 // Available space inside grid after padding
 const INNER_WIDTH = GRID_WIDTH - (GRID_PADDING * 2);
-// Total gap space: (10-1) gaps between cells
+// Total gap space: (GRID_SIZE-1) gaps between cells
 const TOTAL_GAP = CELL_GAP * (GRID_SIZE - 1);
 // Cell size = (inner width - total gaps) / number of cells
 const CELL_SIZE = Math.floor((INNER_WIDTH - TOTAL_GAP) / GRID_SIZE);
-const SHOW_TIME = 3000; // Time to show pattern in ms (increased for 10x10)
+const SHOW_TIME = 2000; // Time to show pattern in ms
 
 type GameState = 'waiting' | 'showing' | 'playing' | 'correct' | 'failed';
 
