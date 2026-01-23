@@ -40,7 +40,7 @@ Follow these instructions to set up and run the project locally.
 ### Prerequisites
 
 - Node.js (v18 or later recommended)
-- npm or yarn
+- npm 
 - Expo Go (for running the mobile app on a physical device)
 
 ### Installation & Running
