@@ -14,7 +14,7 @@ This monorepo contains three main components:
 
 - **Mobile App**: React Native, Expo, Expo Router, React Native Reanimated.
 - **Admin Dashboard**: React, Vite, TailwindCSS, Chart.js.
-- **Server**: NestJS, TypeORM, SQLite, Passport (JWT).
+- **Server**: NestJS, TypeORM, Postgres, Passport (JWT).
 
 ## Features
 
