@@ -285,6 +285,24 @@ export default function Users({ onBack, onLogout }: UsersProps) {
         }
     };
 
+    const handleResetProgress = async (user: User) => {
+        if (!confirm(`Reset all progress for ${user.username}? This will delete all their scores and cannot be undone.`)) return;
+
+        try {
+            const response = await api(`/admin/users/${user.id}/progress`, { method: 'DELETE' });
+            if (response.ok) {
+                const data = await response.json();
+                alert(`Successfully deleted ${data.deletedScores} scores for ${user.username}`);
+                loadUsers(pagination?.page || 1, search);
+            } else {
+                const data = await response.json();
+                alert(data.error || 'Failed to reset progress');
+            }
+        } catch {
+            alert('Cannot connect to server');
+        }
+    };
+
     return (
         <div className="w-full p-6 bg-slate-900 min-h-screen text-white">
             {editingUser && (
@@ -369,6 +387,12 @@ export default function Users({ onBack, onLogout }: UsersProps) {
                                     onClick={() => handleToggleAdmin(user)}
                                 >
                                     {user.is_admin ? 'Demote' : 'Promote'}
+                                </button>
+                                <button
+                                    className="flex-1 md:flex-none bg-amber-500/20 text-amber-500 hover:bg-amber-500/30 px-4 py-2 rounded-xl text-sm font-semibold"
+                                    onClick={() => handleResetProgress(user)}
+                                >
+                                    Reset
                                 </button>
                                 <button
                                     className="flex-1 md:flex-none bg-red-500/20 text-red-500 hover:bg-red-500/30 px-4 py-2 rounded-xl text-sm font-semibold"
