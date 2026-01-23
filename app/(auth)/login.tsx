@@ -29,22 +29,24 @@ export default function LoginScreen() {
     return (
         <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={[styles.container, { backgroundColor: colors.background }]}
+            style={{ backgroundColor: colors.background }}
+            className="flex-1"
         >
-            <ScrollView contentContainerStyle={styles.scrollContainer}>
-                <View style={styles.header}>
-                    <View style={[styles.logoContainer, { backgroundColor: colors.primary }]}>
+            <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 20 }}>
+                <View className="items-center mb-10">
+                    <View style={{ backgroundColor: colors.primary }} className="w-20 h-20 rounded-2xl justify-center items-center mb-5">
                         <LogIn size={40} color="#fff" />
                     </View>
-                    <Text style={[styles.title, { color: colors.text }]}>Welcome Back</Text>
-                    <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Sign in to continue your benchmark</Text>
+                    <Text style={{ color: colors.text }} className="text-3xl font-bold mb-2">Welcome Back</Text>
+                    <Text style={{ color: colors.textSecondary }} className="text-base">Sign in to continue your benchmark</Text>
                 </View>
 
-                <View style={[styles.form, { backgroundColor: colors.card }]}>
-                    <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
-                        <User size={20} color={colors.textSecondary} style={styles.inputIcon} />
+                <View style={{ backgroundColor: colors.card }} className="rounded-2xl p-6 shadow-lg elevation-8">
+                    <View style={{ backgroundColor: colors.inputBackground, borderColor: colors.border }} className="flex-row items-center rounded-xl mb-4 px-3 border">
+                        <User size={20} color={colors.textSecondary} style={{ marginRight: 12 }} />
                         <TextInput
-                            style={[styles.input, { color: colors.text }]}
+                            style={{ color: colors.text }}
+                            className="flex-1 h-[50px] text-base"
                             placeholder="Username"
                             placeholderTextColor={colors.textSecondary}
                             value={username}
@@ -53,10 +55,11 @@ export default function LoginScreen() {
                         />
                     </View>
 
-                    <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
-                        <Lock size={20} color={colors.textSecondary} style={styles.inputIcon} />
+                    <View style={{ backgroundColor: colors.inputBackground, borderColor: colors.border }} className="flex-row items-center rounded-xl mb-4 px-3 border">
+                        <Lock size={20} color={colors.textSecondary} style={{ marginRight: 12 }} />
                         <TextInput
-                            style={[styles.input, { color: colors.text }]}
+                            style={{ color: colors.text }}
+                            className="flex-1 h-[50px] text-base"
                             placeholder="Password"
                             placeholderTextColor={colors.textSecondary}
                             value={password}
@@ -66,19 +69,23 @@ export default function LoginScreen() {
                     </View>
 
                     {error ? (
-                        <View style={[styles.errorContainer, { backgroundColor: colors.danger + '26', borderColor: colors.danger }]}>
-                            <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text>
+                        <View style={{ backgroundColor: colors.danger + '26', borderColor: colors.danger }} className="border rounded-lg p-3 mb-4">
+                            <Text style={{ color: colors.danger }} className="text-sm text-center">{error}</Text>
                         </View>
                     ) : null}
 
-                    <TouchableOpacity style={[styles.button, { backgroundColor: colors.primary, shadowColor: colors.primary }]} onPress={handleLogin}>
-                        <Text style={styles.buttonText}>Sign In</Text>
+                    <TouchableOpacity
+                        style={{ backgroundColor: colors.primary, shadowColor: colors.primary }}
+                        className="h-[54px] rounded-xl justify-center items-center mt-2 shadow-lg elevation-4"
+                        onPress={handleLogin}
+                    >
+                        <Text className="text-white text-lg font-bold">Sign In</Text>
                     </TouchableOpacity>
 
-                    <View style={styles.footer}>
-                        <Text style={[styles.footerText, { color: colors.textSecondary }]}>Don't have an account? </Text>
+                    <View className="flex-row justify-center mt-5">
+                        <Text style={{ color: colors.textSecondary }} className="text-sm">Don't have an account? </Text>
                         <TouchableOpacity onPress={() => router.push('/(auth)/register')}>
-                            <Text style={[styles.footerLink, { color: colors.primary }]}>Sign Up</Text>
+                            <Text style={{ color: colors.primary }} className="text-sm font-bold">Sign Up</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -86,97 +93,3 @@ export default function LoginScreen() {
         </KeyboardAvoidingView>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-    scrollContainer: {
-        flexGrow: 1,
-        justifyContent: 'center',
-        padding: 20,
-    },
-    header: {
-        alignItems: 'center',
-        marginBottom: 40,
-    },
-    logoContainer: {
-        width: 80,
-        height: 80,
-        borderRadius: 20,
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginBottom: 20,
-    },
-    title: {
-        fontSize: 28,
-        fontWeight: 'bold',
-        marginBottom: 8,
-    },
-    subtitle: {
-        fontSize: 16,
-    },
-    form: {
-        borderRadius: 20,
-        padding: 24,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-        elevation: 8,
-    },
-    inputContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderRadius: 12,
-        marginBottom: 16,
-        paddingHorizontal: 12,
-        borderWidth: 1,
-    },
-    inputIcon: {
-        marginRight: 12,
-    },
-    input: {
-        flex: 1,
-        height: 50,
-        fontSize: 16,
-    },
-    button: {
-        height: 54,
-        borderRadius: 12,
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginTop: 8,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 6,
-        elevation: 4,
-    },
-    buttonText: {
-        color: '#fff',
-        fontSize: 18,
-        fontWeight: 'bold',
-    },
-    footer: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        marginTop: 20,
-    },
-    footerText: {
-        fontSize: 14,
-    },
-    footerLink: {
-        fontSize: 14,
-        fontWeight: 'bold',
-    },
-    errorContainer: {
-        borderWidth: 1,
-        borderRadius: 8,
-        padding: 12,
-        marginBottom: 16,
-    },
-    errorText: {
-        fontSize: 14,
-        textAlign: 'center',
-    },
-});

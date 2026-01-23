@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AuthProvider, useAuth } from '../../context/AuthContext';
@@ -58,46 +58,51 @@ export default function WelcomeScreen() {
     ];
 
     return (
-        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-            <View style={styles.header}>
+        <SafeAreaView style={{ backgroundColor: colors.background }} className="flex-1">
+            <View className="flex-row justify-between items-center px-5 pt-5 pb-2.5">
                 <View>
-                    <Text style={[styles.welcomeText, { color: colors.textSecondary }]}>Welcome back,</Text>
-                    <Text style={[styles.usernameText, { color: colors.text }]}>{user || 'Guest'}</Text>
+                    <Text style={{ color: colors.textSecondary }} className="text-base">Welcome back,</Text>
+                    <Text style={{ color: colors.text }} className="text-2xl font-bold">{user || 'Guest'}</Text>
                 </View>
-                <TouchableOpacity style={[styles.signOutButton, { backgroundColor: colors.card }]} onPress={async () => await signOut()}>
+                <TouchableOpacity
+                    style={{ backgroundColor: colors.card }}
+                    className="p-2.5 rounded-xl"
+                    onPress={async () => await signOut()}
+                >
                     <LogOut size={20} color={colors.textSecondary} />
                 </TouchableOpacity>
             </View>
 
-            <ScrollView contentContainerStyle={styles.content}>
-                <Text style={[styles.sectionTitle, { color: colors.text }]}>Get Started</Text>
-                <View style={styles.grid}>
+            <ScrollView contentContainerStyle={{ padding: 20 }}>
+                <Text style={{ color: colors.text }} className="text-xl font-bold mb-4 mt-2.5">Get Started</Text>
+                <View className="flex-row flex-wrap justify-between">
                     {benchmarkItems.map((item, index) => (
                         <TouchableOpacity
                             key={index}
-                            style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}
+                            style={{ backgroundColor: colors.card, borderColor: colors.border }}
+                            className="w-[48%] rounded-2xl p-4 mb-4 border"
                             onPress={() => item.route && router.push(item.route as any)}
                         >
-                            <View style={[styles.iconContainer, { backgroundColor: `${item.color}20` }]}>
+                            <View style={{ backgroundColor: `${item.color}20` }} className="w-12 h-12 rounded-xl justify-center items-center mb-3">
                                 {item.icon}
                             </View>
-                            <Text style={[styles.cardTitle, { color: colors.text }]}>{item.title}</Text>
-                            <Text style={[styles.cardDescription, { color: colors.textSecondary }]}>{item.description}</Text>
+                            <Text style={{ color: colors.text }} className="text-base font-bold mb-1.5">{item.title}</Text>
+                            <Text style={{ color: colors.textSecondary }} className="text-xs leading-[18px]">{item.description}</Text>
                             {item.highScore !== undefined && (
-                                <View style={styles.cardScore}>
+                                <View className="flex-row items-center mt-2 bg-yellow-500/10 px-2 py-1 rounded-lg self-start">
                                     <Trophy size={12} color="#fbbf24" />
-                                    <Text style={styles.cardScoreText}>{item.highScore}{item.unit}</Text>
+                                    <Text className="text-yellow-500 text-xs font-bold ml-1">{item.highScore}{item.unit}</Text>
                                 </View>
                             )}
                         </TouchableOpacity>
                     ))}
                 </View>
 
-                <View style={styles.statsContainer}>
-                    <View style={styles.sectionHeader}>
-                        <Text style={[styles.sectionTitle, { color: colors.text }]}>Performance Summary</Text>
+                <View className="mt-2.5">
+                    <View className="flex-row justify-between items-center mb-4 mt-2.5">
+                        <Text style={{ color: colors.text }} className="text-xl font-bold">Performance Summary</Text>
                         <TouchableOpacity onPress={() => router.push('/(tabs)/history')}>
-                            <Text style={[styles.viewAllText, { color: colors.primary }]}>Full History</Text>
+                            <Text style={{ color: colors.primary }} className="text-sm font-semibold">Full History</Text>
                         </TouchableOpacity>
                     </View>
 
@@ -111,29 +116,29 @@ export default function WelcomeScreen() {
                                 const best = getHighScoresForUser(item.id);
 
                                 return (
-                                    <View key={item.id} style={[styles.detailedSummaryCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-                                        <View style={styles.summaryHeader}>
-                                            <View style={[styles.miniIcon, { backgroundColor: `${item.color}20` }]}>
+                                    <View key={item.id} style={{ backgroundColor: colors.card, borderColor: colors.border }} className="rounded-2xl p-4 mb-4 border">
+                                        <View className="flex-row items-center mb-4">
+                                            <View style={{ backgroundColor: `${item.color}20` }} className="w-8 h-8 rounded-lg justify-center items-center mr-3">
                                                 {React.cloneElement(item.icon as React.ReactElement, { size: 16 } as any)}
                                             </View>
-                                            <Text style={[styles.summaryGameTitle, { color: colors.text }]}>{item.title}</Text>
+                                            <Text style={{ color: colors.text }} className="text-base font-bold">{item.title}</Text>
                                         </View>
-                                        <View style={[styles.summaryStatsRow, { backgroundColor: colors.background }]}>
-                                            <View style={styles.statColumn}>
-                                                <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Attempts</Text>
-                                                <Text style={[styles.statValueText, { color: colors.text }]}>{count}</Text>
+                                        <View style={{ backgroundColor: colors.background }} className="flex-row items-center justify-between p-3 rounded-xl">
+                                            <View className="flex-1 items-center">
+                                                <Text style={{ color: colors.textSecondary }} className="text-[10px] uppercase tracking-widest mb-1">Attempts</Text>
+                                                <Text style={{ color: colors.text }} className="text-sm font-bold">{count}</Text>
                                             </View>
-                                            <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
-                                            <View style={styles.statColumn}>
-                                                <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Recent</Text>
-                                                <Text style={[styles.statValueText, { color: colors.text }]}>{recent}{item.unit}</Text>
+                                            <View style={{ backgroundColor: colors.border }} className="w-[1px] h-5" />
+                                            <View className="flex-1 items-center">
+                                                <Text style={{ color: colors.textSecondary }} className="text-[10px] uppercase tracking-widest mb-1">Recent</Text>
+                                                <Text style={{ color: colors.text }} className="text-sm font-bold">{recent}{item.unit}</Text>
                                             </View>
-                                            <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
-                                            <View style={styles.statColumn}>
-                                                <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Best</Text>
-                                                <View style={styles.bestContainer}>
+                                            <View style={{ backgroundColor: colors.border }} className="w-[1px] h-5" />
+                                            <View className="flex-1 items-center">
+                                                <Text style={{ color: colors.textSecondary }} className="text-[10px] uppercase tracking-widest mb-1">Best</Text>
+                                                <View className="flex-row items-center">
                                                     <Trophy size={12} color="#fbbf24" style={{ marginRight: 4 }} />
-                                                    <Text style={[styles.statValueText, { color: '#fbbf24' }]}>{best}{item.unit}</Text>
+                                                    <Text className="text-yellow-500 text-sm font-bold">{best}{item.unit}</Text>
                                                 </View>
                                             </View>
                                         </View>
@@ -146,8 +151,8 @@ export default function WelcomeScreen() {
                                 );
                             })
                     ) : (
-                        <View style={[styles.emptySummaryCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-                            <Text style={[styles.emptySummaryText, { color: colors.textSecondary }]}>No stats available yet. Take a test to see your progress!</Text>
+                        <View style={{ backgroundColor: colors.card, borderColor: colors.border }} className="rounded-2xl p-6 items-center border-dashed border">
+                            <Text style={{ color: colors.textSecondary }} className="text-center text-sm leading-5">No stats available yet. Take a test to see your progress!</Text>
                         </View>
                     )}
                 </View>
@@ -155,167 +160,3 @@ export default function WelcomeScreen() {
         </SafeAreaView>
     );
 }
-
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const CARD_GAP = 16;
-const HORIZONTAL_PADDING = 40; // 20px on each side
-const CARD_WIDTH = (SCREEN_WIDTH - HORIZONTAL_PADDING - CARD_GAP) / 2;
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-    header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-        paddingTop: 20,
-        paddingBottom: 10,
-    },
-    welcomeText: {
-        fontSize: 16,
-    },
-    usernameText: {
-        fontSize: 24,
-        fontWeight: 'bold',
-    },
-    signOutButton: {
-        padding: 10,
-        borderRadius: 12,
-    },
-    content: {
-        padding: 20,
-    },
-    sectionTitle: {
-        fontSize: 20,
-        fontWeight: 'bold',
-        marginBottom: 16,
-        marginTop: 10,
-    },
-    grid: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: CARD_GAP,
-    },
-    card: {
-        width: CARD_WIDTH,
-        height: CARD_WIDTH,
-        borderRadius: 20,
-        padding: 16,
-        borderWidth: 1,
-        justifyContent: 'space-between',
-    },
-    iconContainer: {
-        width: 48,
-        height: 48,
-        borderRadius: 12,
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginBottom: 12,
-    },
-    cardTitle: {
-        fontSize: 16,
-        fontWeight: 'bold',
-        marginBottom: 6,
-    },
-    cardDescription: {
-        fontSize: 12,
-        lineHeight: 18,
-    },
-    cardScore: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginTop: 8,
-        backgroundColor: 'rgba(251, 191, 36, 0.1)',
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        borderRadius: 8,
-        alignSelf: 'flex-start',
-    },
-    cardScoreText: {
-        color: '#fbbf24',
-        fontSize: 12,
-        fontWeight: 'bold',
-        marginLeft: 4,
-    },
-    statsContainer: {
-        marginTop: 10,
-    },
-    sectionHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 16,
-        marginTop: 10,
-    },
-    viewAllText: {
-        fontSize: 14,
-        fontWeight: '600',
-    },
-    detailedSummaryCard: {
-        borderRadius: 20,
-        padding: 16,
-        marginBottom: 16,
-        borderWidth: 1,
-    },
-    summaryHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginBottom: 16,
-    },
-    miniIcon: {
-        width: 32,
-        height: 32,
-        borderRadius: 8,
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginRight: 12,
-    },
-    summaryGameTitle: {
-        fontSize: 16,
-        fontWeight: 'bold',
-    },
-    summaryStatsRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: 12,
-        borderRadius: 12,
-    },
-    statColumn: {
-        flex: 1,
-        alignItems: 'center',
-    },
-    statLabel: {
-        fontSize: 10,
-        textTransform: 'uppercase',
-        letterSpacing: 1,
-        marginBottom: 4,
-    },
-    statValueText: {
-        fontSize: 14,
-        fontWeight: 'bold',
-    },
-    statDivider: {
-        width: 1,
-        height: 20,
-    },
-    bestContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    emptySummaryCard: {
-        borderRadius: 20,
-        padding: 24,
-        alignItems: 'center',
-        borderStyle: 'dashed',
-        borderWidth: 1,
-    },
-    emptySummaryText: {
-        textAlign: 'center',
-        fontSize: 14,
-        lineHeight: 20,
-    },
-});

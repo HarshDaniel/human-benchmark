@@ -6,6 +6,7 @@ module.exports = {
     ],
     testPathIgnorePatterns: [
         '/node_modules/',
-        '/server/'
+        '/server/',
+        '<rootDir>/server-express/__tests__/setup.js'
     ],
 };

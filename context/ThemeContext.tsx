@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { Appearance, ColorSchemeName } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Colors } from '../constants/Colors';
 
@@ -17,9 +17,21 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 const THEME_STORAGE_KEY = '@human_benchmark_theme';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-    const systemColorScheme = useColorScheme();
+    const [systemColorScheme, setSystemColorScheme] = useState<ColorSchemeName>(
+        Appearance.getColorScheme()
+    );
     const [themeMode, setThemeModeState] = useState<ThemeMode>('system');
     const [isInitialized, setIsInitialized] = useState(false);
+
+    // Listen for system theme changes
+    useEffect(() => {
+        const subscription = Appearance.addChangeListener(({ colorScheme }) => {
+            console.log('System theme changed to:', colorScheme);
+            setSystemColorScheme(colorScheme);
+        });
+
+        return () => subscription.remove();
+    }, []);
 
     useEffect(() => {
         loadThemePreference();
@@ -47,14 +59,21 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         }
     };
 
-    const activeColorScheme =
-        themeMode === 'system' ? systemColorScheme : themeMode;
+    // Determine the active color scheme
+    const getActiveColorScheme = (): 'light' | 'dark' => {
+        if (themeMode === 'system') {
+            // Default to 'light' if system returns null
+            return systemColorScheme === 'dark' ? 'dark' : 'light';
+        }
+        return themeMode;
+    };
 
+    const activeColorScheme = getActiveColorScheme();
     const isDark = activeColorScheme === 'dark';
     const colors = isDark ? Colors.dark : Colors.light;
 
     if (!isInitialized) {
-        return null; // Or a loading spinner if preferred, though usually fast enough
+        return null;
     }
 
     return (

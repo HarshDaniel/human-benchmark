@@ -1,0 +1,572 @@
+
+> human-benchmark@1.0.0 test
+> jest
+
+PASS server-express/__tests__/ratelimit.test.js
+  ● Console
+
+    console.log
+      [dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  suppress all logs with { quiet: true }
+
+      at _log (server-express/node_modules/dotenv/lib/main.js:142:11)
+
+    console.log
+      2026-01-22T16:35:42.014Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.022Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.025Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.027Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.029Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.031Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.032Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.034Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.036Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.038Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.040Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.043Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.044Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.045Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.046Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.047Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.051Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.057Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.058Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.059Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.070Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.077Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.081Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.084Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.086Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.088Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.090Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.092Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.094Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.097Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.099Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.102Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+PASS server-express/__tests__/validation.test.js
+  ● Console
+
+    console.log
+      [dotenv@17.2.3] injecting env (0) from .env -- tip: 👥 sync secrets across teammates & machines: https://dotenvx.com/ops
+
+      at _log (server-express/node_modules/dotenv/lib/main.js:142:11)
+
+    console.log
+      2026-01-22T16:35:42.066Z - POST /api/register
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.084Z - POST /api/register
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.093Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.101Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.110Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+FAIL server-express/__tests__/setup.js
+  ● Test suite failed to run
+
+    Your test suite must contain at least one test.
+
+      at onResult (node_modules/@jest/core/build/TestScheduler.js:133:18)
+      at node_modules/@jest/core/build/TestScheduler.js:254:19
+      at node_modules/emittery/index.js:363:13
+          at Array.map (<anonymous>)
+      at Emittery.emit (node_modules/emittery/index.js:361:23)
+
+PASS app/__tests__/reaction-time.test.tsx
+PASS server-express/__tests__/database.test.js
+PASS server-express/__tests__/auth.test.js
+  ● Console
+
+    console.log
+      [dotenv@17.2.3] injecting env (0) from .env -- tip: 📡 add observability to secrets: https://dotenvx.com/ops
+
+      at _log (server-express/node_modules/dotenv/lib/main.js:142:11)
+
+    console.log
+      2026-01-22T16:35:42.029Z - POST /api/register
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.196Z - POST /api/register
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.268Z - POST /api/register
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.275Z - POST /api/register
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.338Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.474Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.613Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.685Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.755Z - POST /api/login
+
+      at log (server-express/index.js:35:13)
+
+PASS app/(auth)/__tests__/login.test.tsx
+PASS app/(auth)/__tests__/register.test.tsx
+PASS app/__tests__/typing-test.test.tsx
+PASS server-express/__tests__/scores.test.js
+  ● Console
+
+    console.log
+      [dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  specify custom .env file path with { path: '/custom/path/.env' }
+
+      at _log (server-express/node_modules/dotenv/lib/main.js:142:11)
+
+    console.log
+      2026-01-22T16:35:42.098Z - GET /api/scores/testuser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.190Z - GET /api/scores/testuser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.274Z - GET /api/scores/testuser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.404Z - GET /api/scores/testuser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.473Z - GET /api/scores/testuser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.535Z - GET /api/highscores/testuser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.603Z - GET /api/highscores/testuser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.671Z - GET /api/highscores/testuser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.739Z - GET /api/highscores/testuser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.820Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.888Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.892Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.958Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:43.015Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:43.018Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:43.021Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:43.023Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:43.079Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:43.134Z - POST /api/scores
+
+      at log (server-express/index.js:35:13)
+
+PASS app/__tests__/memory-test.test.tsx
+PASS app/__tests__/visual-memory.test.tsx
+PASS server-express/__tests__/profile.test.js
+  ● Console
+
+    console.log
+      [dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  override existing env vars with { override: true }
+
+      at _log (server-express/node_modules/dotenv/lib/main.js:142:11)
+
+    console.log
+      2026-01-22T16:35:42.148Z - GET /api/user/testuser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      Fetching profile for username: testuser
+
+      at log (server-express/routes/profile.js:32:17)
+
+    console.log
+      User data from DB: {
+        username: 'testuser',
+        email: 'test@example.com',
+        created_at: 1769099742
+      }
+
+      at log (server-express/routes/profile.js:41:21)
+
+    console.log
+      2026-01-22T16:35:42.193Z - GET /api/user/nonexistent
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      Fetching profile for username: nonexistent
+
+      at log (server-express/routes/profile.js:32:17)
+
+    console.log
+      User data from DB: undefined
+
+      at log (server-express/routes/profile.js:41:21)
+
+    console.log
+      User not found
+
+      at log (server-express/routes/profile.js:45:25)
+
+    console.log
+      2026-01-22T16:35:42.269Z - GET /api/user/testusernomail
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      Fetching profile for username: testusernomail
+
+      at log (server-express/routes/profile.js:32:17)
+
+    console.log
+      User data from DB: { username: 'testusernomail', email: null, created_at: 1769099742 }
+
+      at log (server-express/routes/profile.js:41:21)
+
+    console.log
+      2026-01-22T16:35:42.274Z - GET /api/user/testuser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.333Z - GET /api/user/user2
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      Fetching profile for username: user2
+
+      at log (server-express/routes/profile.js:32:17)
+
+    console.log
+      2026-01-22T16:35:42.405Z - PUT /api/user/testuser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.475Z - PUT /api/user/testuser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.548Z - PUT /api/user/testuser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:42.621Z - PUT /api/user/testuser/password
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      Password change request for: testuser
+
+      at log (server-express/routes/profile.js:93:17)
+
+    console.log
+      Password updated successfully for: testuser
+
+      at log (server-express/routes/profile.js:120:21)
+
+    console.log
+      2026-01-22T16:35:42.947Z - PUT /api/user/testuser/password
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      Password change request for: testuser
+
+      at log (server-express/routes/profile.js:93:17)
+
+    console.log
+      2026-01-22T16:35:43.119Z - PUT /api/user/nonexistent/password
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      Password change request for: nonexistent
+
+      at log (server-express/routes/profile.js:93:17)
+
+    console.log
+      2026-01-22T16:35:43.178Z - PUT /api/user/testuser/password
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:43.229Z - PUT /api/user/testuser/password
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:43.281Z - DELETE /api/user/testuser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      Account deletion request for: testuser
+
+      at log (server-express/routes/profile.js:139:17)
+
+    console.log
+      Account deleted successfully for: testuser
+
+      at log (server-express/routes/profile.js:166:21)
+
+    console.log
+      2026-01-22T16:35:43.380Z - DELETE /api/user/testuser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      Account deletion request for: testuser
+
+      at log (server-express/routes/profile.js:139:17)
+
+    console.log
+      2026-01-22T16:35:43.477Z - DELETE /api/user/nonexistent
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      Account deletion request for: nonexistent
+
+      at log (server-express/routes/profile.js:139:17)
+
+    console.log
+      2026-01-22T16:35:43.526Z - DELETE /api/user/testuser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      2026-01-22T16:35:43.624Z - DELETE /api/user/otheruser
+
+      at log (server-express/index.js:35:13)
+
+    console.log
+      Account deletion request for: otheruser
+
+      at log (server-express/routes/profile.js:139:17)
+
+
+Test Suites: 1 failed, 12 passed, 13 total
+Tests:       87 passed, 87 total
+Snapshots:   0 total
+Time:        3.102 s
+Ran all test suites.

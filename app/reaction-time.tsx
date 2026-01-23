@@ -88,71 +88,100 @@ export default function ReactionTimeScreen() {
         switch (gameState) {
             case 'waiting':
                 return (
-                    <View style={styles.centerContent}>
+                    <View className="flex-1 justify-center items-center px-10">
                         <Zap size={80} color={iconColor} />
-                        <Text style={[styles.mainTitle, { color: textColor }]}>Reaction Time Test</Text>
-                        <Text style={[styles.description, { color: subTextColor }]}>When the red box turns green, tap as quickly as you can.</Text>
-                        <Text style={[styles.tapPrompt, { color: subTextColor }]}>Tap anywhere to start</Text>
+                        <Text style={{ color: textColor }} className="text-3xl font-bold mt-6 text-center">
+                            Reaction Time Test
+                        </Text>
+                        <Text style={{ color: subTextColor }} className="text-lg text-center mt-3 leading-7">
+                            When the red box turns green, tap as quickly as you can.
+                        </Text>
+                        <Text style={{ color: subTextColor }} className="text-base font-semibold mt-10 uppercase tracking-widest">
+                            Tap anywhere to start
+                        </Text>
                     </View>
                 );
             case 'ready':
                 return (
-                    <View style={styles.centerContent}>
-                        <Text style={[styles.statusTitle, { color: '#fff' }]}>Wait for green...</Text>
+                    <View className="flex-1 justify-center items-center px-10">
+                        <Text className="text-5xl font-bold text-white text-center">Wait for green...</Text>
                     </View>
                 );
             case 'go':
                 return (
-                    <View style={styles.centerContent}>
-                        <Text style={[styles.statusTitle, { color: '#fff' }]}>TAP!</Text>
+                    <View className="flex-1 justify-center items-center px-10">
+                        <Text className="text-5xl font-bold text-white text-center">TAP!</Text>
                     </View>
                 );
             case 'result':
                 return (
-                    <View style={styles.centerContent}>
+                    <View className="flex-1 justify-center items-center px-10">
                         <Timer size={80} color={colors.primary} />
-                        <Text style={[styles.resultTime, { color: colors.text }]}>{reactionTime}ms</Text>
-                        <Text style={[styles.tapPrompt, { color: colors.textSecondary }]}>Tap to try again</Text>
+                        <Text style={{ color: colors.text }} className="text-[64px] font-bold mt-4">
+                            {reactionTime}ms
+                        </Text>
+                        <Text style={{ color: colors.textSecondary }} className="text-base font-semibold mt-10 uppercase tracking-widest">
+                            Tap to try again
+                        </Text>
                         {highScore && reactionTime && reactionTime <= highScore && (
-                            <View style={styles.highScoreBadge}>
+                            <View className="flex-row items-center bg-yellow-500/20 px-3 py-1.5 rounded-xl mt-5 border border-yellow-500">
                                 <Trophy size={16} color="#fbbf24" />
-                                <Text style={styles.highScoreText}>New Personal Best!</Text>
+                                <Text className="text-yellow-500 font-bold ml-2">New Personal Best!</Text>
                             </View>
                         )}
                     </View>
                 );
             case 'failed':
                 return (
-                    <View style={styles.centerContent}>
+                    <View className="flex-1 justify-center items-center px-10">
                         <AlertCircle size={80} color={colors.danger} />
-                        <Text style={[styles.statusTitle, { color: colors.text }]}>Too soon!</Text>
-                        <Text style={[styles.tapPrompt, { color: colors.textSecondary }]}>Tap to try again</Text>
+                        <Text style={{ color: colors.text }} className="text-5xl font-bold text-center">
+                            Too soon!
+                        </Text>
+                        <Text style={{ color: colors.textSecondary }} className="text-base font-semibold mt-10 uppercase tracking-widest">
+                            Tap to try again
+                        </Text>
                     </View>
                 );
             case 'timeout':
                 return (
-                    <View style={styles.centerContent}>
+                    <View className="flex-1 justify-center items-center px-10">
                         <AlertCircle size={80} color={colors.danger} />
-                        <Text style={[styles.statusTitle, { color: colors.text }]}>Too slow!</Text>
-                        <Text style={[styles.description, { color: colors.textSecondary }]}>You took longer than 5 seconds.</Text>
-                        <Text style={[styles.tapPrompt, { color: colors.textSecondary }]}>Tap to try again</Text>
+                        <Text style={{ color: colors.text }} className="text-5xl font-bold text-center">
+                            Too slow!
+                        </Text>
+                        <Text style={{ color: colors.textSecondary }} className="text-lg text-center mt-3 leading-7">
+                            You took longer than 5 seconds.
+                        </Text>
+                        <Text style={{ color: colors.textSecondary }} className="text-base font-semibold mt-10 uppercase tracking-widest">
+                            Tap to try again
+                        </Text>
                     </View>
                 );
         }
     };
 
     return (
-        <SafeAreaView style={[styles.container, getStyle()]}>
-            <TouchableOpacity activeOpacity={1} style={styles.touchArea} onPress={handlePress}>
-                <View style={styles.header}>
-                    <TouchableOpacity style={[styles.backButton, { backgroundColor: colors.background + '40' }]} onPress={() => router.back()}>
+        <SafeAreaView style={getStyle()} className="flex-1">
+            <TouchableOpacity testID="main-touch-area" activeOpacity={1} className="flex-1" onPress={handlePress}>
+                <View className={`flex-row justify-between items-center px-4 ${Platform.OS === 'android' ? 'pt-10' : 'pt-2.5'}`}>
+                    <TouchableOpacity
+                        style={{ backgroundColor: colors.background + '40' }}
+                        className="w-10 h-10 rounded-full justify-center items-center"
+                        onPress={() => router.back()}
+                    >
                         <ChevronLeft color={gameState === 'result' || gameState === 'failed' || gameState === 'timeout' ? colors.text : '#fff'} size={24} />
                     </TouchableOpacity>
-                    <View style={styles.headerStats}>
+                    <View className="flex-row">
                         {highScore !== undefined && (
-                            <View style={[styles.statItem, { backgroundColor: colors.background + '40' }]}>
+                            <View style={{ backgroundColor: colors.background + '40' }} className="flex-row items-center px-3 py-1.5 rounded-2xl">
                                 <Trophy size={14} color={gameState === 'result' || gameState === 'failed' || gameState === 'timeout' ? colors.text : '#fff'} />
-                                <Text style={[styles.statValue, { color: gameState === 'result' || gameState === 'failed' || gameState === 'timeout' ? colors.text : '#fff' }]}>{highScore}ms</Text>
+                                <Text
+                                    style={{ color: gameState === 'result' || gameState === 'failed' || gameState === 'timeout' ? colors.text : '#fff' }}
+                                    className="text-sm font-bold ml-1.5"
+                                >
+                                    {highScore}ms
+                                </Text>
                             </View>
                         )}
                     </View>
@@ -163,97 +192,3 @@ export default function ReactionTimeScreen() {
         </SafeAreaView>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-    touchArea: {
-        flex: 1,
-    },
-    header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingHorizontal: 16,
-        paddingTop: Platform.OS === 'android' ? 40 : 10,
-    },
-    backButton: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    headerStats: {
-        flexDirection: 'row',
-    },
-    statItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        borderRadius: 16,
-    },
-    statValue: {
-        fontSize: 14,
-        fontWeight: 'bold',
-        marginLeft: 6,
-    },
-    centerContent: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingHorizontal: 40,
-    },
-    mainTitle: {
-        fontSize: 32,
-        fontWeight: 'bold',
-        color: '#fff',
-        marginTop: 24,
-        textAlign: 'center',
-    },
-    description: {
-        fontSize: 18,
-        color: 'rgba(255,255,255,0.9)',
-        textAlign: 'center',
-        marginTop: 12,
-        lineHeight: 26,
-    },
-    tapPrompt: {
-        fontSize: 16,
-        fontWeight: '600',
-        color: 'rgba(255,255,255,0.7)',
-        marginTop: 40,
-        textTransform: 'uppercase',
-        letterSpacing: 2,
-    },
-    statusTitle: {
-        fontSize: 48,
-        fontWeight: 'bold',
-        color: '#fff',
-        textAlign: 'center',
-    },
-    resultTime: {
-        fontSize: 64,
-        fontWeight: 'bold',
-        color: '#fff',
-        marginTop: 16,
-    },
-    highScoreBadge: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: 'rgba(251, 191, 36, 0.2)',
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        borderRadius: 12,
-        marginTop: 20,
-        borderWidth: 1,
-        borderColor: '#fbbf24',
-    },
-    highScoreText: {
-        color: '#fbbf24',
-        fontWeight: 'bold',
-        marginLeft: 8,
-    }
-});

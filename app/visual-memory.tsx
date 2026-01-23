@@ -6,14 +6,19 @@ import { ChevronLeft, Eye, Trophy, RotateCcw, AlertCircle, Check } from 'lucide-
 import { useScores } from '../context/ScoreContext';
 import { useTheme } from '../context/ThemeContext';
 
-const GRID_SIZE = 4;
+const GRID_SIZE = 10;
 const TOTAL_CELLS = GRID_SIZE * GRID_SIZE;
 const SCREEN_WIDTH = Dimensions.get('window').width;
-const GRID_PADDING = 12;
-const CELL_MARGIN = 4;
-const GRID_WIDTH = Math.min(SCREEN_WIDTH - 40, 360);
-const CELL_SIZE = Math.floor((GRID_WIDTH - (GRID_PADDING * 2) - (CELL_MARGIN * 8)) / 4);
-const SHOW_TIME = 2000; // Time to show pattern in ms
+const GRID_PADDING = 8;
+const CELL_GAP = 2;
+const GRID_WIDTH = Math.min(SCREEN_WIDTH - 32, 340);
+// Available space inside grid after padding
+const INNER_WIDTH = GRID_WIDTH - (GRID_PADDING * 2);
+// Total gap space: (10-1) gaps between cells
+const TOTAL_GAP = CELL_GAP * (GRID_SIZE - 1);
+// Cell size = (inner width - total gaps) / number of cells
+const CELL_SIZE = Math.floor((INNER_WIDTH - TOTAL_GAP) / GRID_SIZE);
+const SHOW_TIME = 3000; // Time to show pattern in ms (increased for 10x10)
 
 type GameState = 'waiting' | 'showing' | 'playing' | 'correct' | 'failed';
 
@@ -27,7 +32,7 @@ export default function VisualMemoryScreen() {
     const { colors, isDark } = useTheme();
     const highScore = getHighScoresForUser('visual');
 
-    const animatedValues = useRef(Array(16).fill(0).map(() => new Animated.Value(0))).current;
+    const animatedValues = useRef(Array(TOTAL_CELLS).fill(0).map(() => new Animated.Value(0))).current;
     const showTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const nextLevelTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const isCheckingRef = useRef(false);
@@ -62,8 +67,8 @@ export default function VisualMemoryScreen() {
     };
 
     const startLevel = (currentLevel: number) => {
-        // Cap at 12 squares max (out of 16 total) to keep game playable
-        const numSquares = Math.min(currentLevel + 2, 12);
+        // Cap at 50 squares max (out of 100 total) to keep game playable
+        const numSquares = Math.min(currentLevel + 2, 50);
         const newPattern = generatePattern(numSquares);
         setPattern(newPattern);
         setUserPattern([]);
@@ -154,12 +159,27 @@ export default function VisualMemoryScreen() {
     const getSquareColor = (index: number): string => {
         if (isSquareCorrect(index)) return colors.success; // Green for correct
         if (isSquareWrong(index)) return colors.danger; // Red for wrong
-        if (isSquareHighlighted(index)) return '#fff'; // White for highlighted
-        return colors.background; // Default background color for unselected
+        if (isSquareHighlighted(index)) return colors.primary; // Primary for highlighted
+        return isDark ? '#334155' : '#e2e8f0'; // Subtle contrast for unselected cells
     };
 
     const renderGrid = () => (
-        <View style={[styles.grid, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
+        <View
+            style={{
+                width: GRID_WIDTH,
+                height: GRID_WIDTH,
+                backgroundColor: colors.card,
+                borderColor: colors.border,
+                borderWidth: 1,
+                alignSelf: 'center',
+                padding: GRID_PADDING,
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                gap: CELL_GAP,
+                borderRadius: 16,
+                overflow: 'hidden'
+            }}
+        >
             {Array(TOTAL_CELLS).fill(0).map((_, i) => {
                 const scale = animatedValues[i].interpolate({
                     inputRange: [0, 1],
@@ -173,12 +193,13 @@ export default function VisualMemoryScreen() {
                         activeOpacity={0.8}
                         onPress={() => handleCellPress(i)}
                         disabled={gameState !== 'playing'}
-                        style={styles.cellWrapper}
+                        style={{ width: CELL_SIZE, height: CELL_SIZE }}
                     >
                         <Animated.View
                             style={[
-                                styles.cell,
                                 {
+                                    flex: 1,
+                                    borderRadius: 4,
                                     backgroundColor: getSquareColor(i),
                                     transform: [{ scale }],
                                 }
@@ -194,50 +215,68 @@ export default function VisualMemoryScreen() {
         switch (gameState) {
             case 'waiting':
                 return (
-                    <View style={styles.mainContent}>
-                        <View style={styles.centerBox}>
+                    <View className="flex-1 items-center justify-between py-5">
+                        <View className="flex-1 justify-center items-center px-10">
                             <Eye size={80} color={colors.primary} />
-                            <Text style={[styles.mainTitle, { color: colors.text }]}>Visual Memory</Text>
-                            <Text style={[styles.description, { color: colors.textSecondary }]}>Memorize the positions of the highlighted squares.</Text>
-                            <TouchableOpacity style={[styles.primaryButton, { backgroundColor: colors.primary }]} onPress={startGame}>
-                                <Text style={styles.buttonText}>Start Game</Text>
+                            <Text style={{ color: colors.text }} className="text-3xl font-bold mt-6 text-center">
+                                Visual Memory
+                            </Text>
+                            <Text style={{ color: colors.textSecondary }} className="text-lg text-center mt-3 leading-7">
+                                Memorize the positions of the highlighted squares.
+                            </Text>
+                            <TouchableOpacity
+                                style={{ backgroundColor: colors.primary }}
+                                className="px-8 py-4 rounded-xl mt-5 flex-row items-center shadow-lg elevation-4"
+                                onPress={startGame}
+                            >
+                                <Text className="text-white text-lg font-bold">Start Game</Text>
                             </TouchableOpacity>
                         </View>
                     </View>
                 );
             case 'failed':
                 return (
-                    <View style={styles.mainContent}>
-                        <View style={styles.centerBox}>
+                    <View className="flex-1 items-center justify-between py-5">
+                        <View className="flex-1 justify-center items-center px-10">
                             <AlertCircle size={80} color={colors.danger} />
-                            <Text style={[styles.statusTitle, { color: colors.text }]}>Game Over!</Text>
-                            <Text style={[styles.levelResult, { color: colors.textSecondary }]}>You reached Level {level}</Text>
-                            <TouchableOpacity style={[styles.primaryButton, { backgroundColor: colors.primary }]} onPress={startGame}>
+                            <Text style={{ color: colors.text }} className="text-[40px] font-bold mt-6">
+                                Game Over!
+                            </Text>
+                            <Text style={{ color: colors.textSecondary }} className="text-xl mt-2 mb-5">
+                                You reached Level {level}
+                            </Text>
+                            <TouchableOpacity
+                                style={{ backgroundColor: colors.primary }}
+                                className="px-8 py-4 rounded-xl mt-5 flex-row items-center shadow-lg elevation-4"
+                                onPress={startGame}
+                            >
                                 <RotateCcw size={20} color="#fff" style={{ marginRight: 8 }} />
-                                <Text style={styles.buttonText}>Try Again</Text>
+                                <Text className="text-white text-lg font-bold">Try Again</Text>
                             </TouchableOpacity>
                         </View>
                     </View>
                 );
             default:
                 return (
-                    <View style={styles.mainContent}>
-                        <View style={styles.gameInfoContainer}>
-                            <Text style={[styles.levelText, { color: colors.text }]}>Level {level}</Text>
+                    <View className="flex-1 items-center justify-between py-5">
+                        <View className="pt-5 items-center">
+                            <Text style={{ color: colors.text }} className="text-3xl font-bold">
+                                Level {level}
+                            </Text>
                             {gameState === 'correct' && (
-                                <View style={[styles.correctBadge, { backgroundColor: colors.success + '20', borderColor: colors.success }]}>
+                                <View style={{ backgroundColor: colors.success + '20', borderColor: colors.success }} className="flex-row items-center px-3 py-1.5 rounded-xl mt-2 border">
                                     <Check size={16} color={colors.success} />
-                                    <Text style={[styles.correctText, { color: colors.success }]}>Correct!</Text>
+                                    <Text style={{ color: colors.success }} className="font-bold ml-1.5">Correct!</Text>
                                 </View>
                             )}
                         </View>
 
-                        <View style={styles.gridContainer}>
+                        <View className="flex-1 justify-center items-center">
                             {renderGrid()}
                         </View>
 
-                        <View style={styles.hintContainer}>
-                            <Text style={[styles.gameStateHint, { color: colors.textSecondary }]}>
+                        <View className="pb-10 items-center">
+                            <Text style={{ color: colors.textSecondary }} className="text-lg font-semibold tracking-widest uppercase">
                                 {gameState === 'showing' ? 'Memorize the pattern...' :
                                     gameState === 'correct' ? 'Great job!' :
                                         'Tap the squares you remember'}
@@ -249,16 +288,20 @@ export default function VisualMemoryScreen() {
     };
 
     return (
-        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-            <View style={styles.header}>
-                <TouchableOpacity style={[styles.backButton, { backgroundColor: colors.card }]} onPress={() => router.back()}>
+        <SafeAreaView style={{ backgroundColor: colors.background }} className="flex-1">
+            <View className="flex-row justify-between items-center px-5 h-[60px]">
+                <TouchableOpacity
+                    style={{ backgroundColor: colors.card }}
+                    className="w-10 h-10 rounded-full justify-center items-center"
+                    onPress={() => router.back()}
+                >
                     <ChevronLeft color={colors.text} size={24} />
                 </TouchableOpacity>
-                <View style={styles.headerStats}>
+                <View className="flex-row">
                     {highScore !== undefined && (
-                        <View style={styles.statItem}>
+                        <View className="flex-row items-center bg-yellow-500/10 px-3 py-1.5 rounded-2xl border border-yellow-500/30">
                             <Trophy size={14} color="#fbbf24" />
-                            <Text style={styles.statValue}>Best: {highScore} Level</Text>
+                            <Text className="text-yellow-500 text-sm font-bold ml-1.5">Best: {highScore} Level</Text>
                         </View>
                     )}
                 </View>
@@ -268,149 +311,3 @@ export default function VisualMemoryScreen() {
         </SafeAreaView>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-    header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-        height: 60,
-    },
-    backButton: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    headerStats: {
-        flexDirection: 'row',
-    },
-    statItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: 'rgba(251, 191, 36, 0.1)',
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        borderRadius: 16,
-        borderWidth: 1,
-        borderColor: 'rgba(251, 191, 36, 0.3)',
-    },
-    statValue: {
-        color: '#fbbf24',
-        fontSize: 14,
-        fontWeight: 'bold',
-        marginLeft: 6,
-    },
-    mainContent: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingVertical: 20,
-    },
-    centerBox: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingHorizontal: 40,
-    },
-    mainTitle: {
-        fontSize: 32,
-        fontWeight: 'bold',
-        marginTop: 24,
-        textAlign: 'center',
-    },
-    description: {
-        fontSize: 18,
-        textAlign: 'center',
-        marginTop: 12,
-        lineHeight: 26,
-    },
-    statusTitle: {
-        fontSize: 40,
-        fontWeight: 'bold',
-        marginTop: 24,
-    },
-    levelResult: {
-        fontSize: 20,
-        marginTop: 8,
-        marginBottom: 20,
-    },
-    primaryButton: {
-        paddingHorizontal: 32,
-        paddingVertical: 16,
-        borderRadius: 16,
-        marginTop: 20,
-        flexDirection: 'row',
-        alignItems: 'center',
-        shadowColor: '#10b981',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-        elevation: 4,
-    },
-    buttonText: {
-        color: '#fff',
-        fontSize: 18,
-        fontWeight: 'bold',
-    },
-    gameInfoContainer: {
-        paddingTop: 20,
-        alignItems: 'center',
-    },
-    levelText: {
-        fontSize: 32,
-        fontWeight: 'bold',
-    },
-    correctBadge: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        borderRadius: 12,
-        marginTop: 8,
-        borderWidth: 1,
-    },
-    correctText: {
-        fontWeight: 'bold',
-        marginLeft: 6,
-    },
-    gridContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    grid: {
-        width: GRID_WIDTH,
-        height: GRID_WIDTH,
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        borderRadius: 24,
-        padding: GRID_PADDING,
-        alignContent: 'center',
-        justifyContent: 'center',
-    },
-    cellWrapper: {
-        width: CELL_SIZE,
-        height: CELL_SIZE,
-        margin: CELL_MARGIN,
-    },
-    cell: {
-        flex: 1,
-        borderRadius: 12,
-    },
-    hintContainer: {
-        paddingBottom: 40,
-        alignItems: 'center',
-    },
-    gameStateHint: {
-        fontSize: 18,
-        fontWeight: '600',
-        letterSpacing: 2,
-        textTransform: 'uppercase',
-    },
-});

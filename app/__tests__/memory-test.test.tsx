@@ -19,6 +19,29 @@ jest.mock('../../context/ScoreContext', () => ({
     }),
 }));
 
+jest.mock('../../context/ThemeContext', () => ({
+    useTheme: () => ({
+        colors: {
+            background: '#0f172a',
+            text: '#f8fafc',
+            textSecondary: '#94a3b8',
+            card: '#1e293b',
+            border: '#334155',
+            primary: '#3b82f6',
+            success: '#22c55e',
+            danger: '#ef4444',
+            warning: '#f59e0b',
+            iconBackground: 'rgba(59, 130, 246, 0.2)',
+            inputBackground: '#0f172a',
+        },
+        isDark: true,
+    }),
+}));
+
+jest.mock('react-native-safe-area-context', () => ({
+    SafeAreaView: ({ children }: any) => children,
+}));
+
 describe('MemoryTestScreen', () => {
     beforeEach(() => {
         jest.useFakeTimers();

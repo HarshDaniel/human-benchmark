@@ -177,15 +177,21 @@ export default function TypingTestScreen() {
         switch (gameState) {
             case 'waiting':
                 return (
-                    <View style={styles.mainContent}>
-                        <View style={styles.centerBox}>
+                    <View className="flex-1 px-5">
+                        <View className="flex-1 justify-center items-center px-5">
                             <Type size={80} color={colors.primary} />
-                            <Text style={[styles.mainTitle, { color: colors.text }]}>Typing Test</Text>
-                            <Text style={[styles.description, { color: colors.textSecondary }]}>
+                            <Text style={{ color: colors.text }} className="text-3xl font-bold mt-6 text-center">
+                                Typing Test
+                            </Text>
+                            <Text style={{ color: colors.textSecondary }} className="text-lg text-center mt-3 leading-7">
                                 Type as many words as you can in {TEST_DURATION} seconds.
                             </Text>
-                            <TouchableOpacity style={[styles.primaryButton, { backgroundColor: colors.primary }]} onPress={startGame}>
-                                <Text style={styles.buttonText}>Start Test</Text>
+                            <TouchableOpacity
+                                style={{ backgroundColor: colors.primary }}
+                                className="px-8 py-4 rounded-xl mt-6 flex-row items-center shadow-lg elevation-4"
+                                onPress={startGame}
+                            >
+                                <Text className="text-white text-lg font-bold">Start Test</Text>
                             </TouchableOpacity>
                         </View>
                     </View>
@@ -193,10 +199,14 @@ export default function TypingTestScreen() {
 
             case 'countdown':
                 return (
-                    <View style={styles.mainContent}>
-                        <View style={styles.centerBox}>
-                            <Text style={[styles.countdownText, { color: colors.text }]}>{countdown}</Text>
-                            <Text style={[styles.countdownHint, { color: colors.textSecondary }]}>Get ready...</Text>
+                    <View className="flex-1 px-5">
+                        <View className="flex-1 justify-center items-center px-5">
+                            <Text style={{ color: colors.text }} className="text-[120px] font-bold">
+                                {countdown}
+                            </Text>
+                            <Text style={{ color: colors.textSecondary }} className="text-2xl mt-4">
+                                Get ready...
+                            </Text>
                         </View>
                     </View>
                 );
@@ -204,32 +214,45 @@ export default function TypingTestScreen() {
             case 'playing':
                 const highlight = getCurrentWordHighlight();
                 return (
-                    <View style={styles.mainContent}>
-                        <View style={styles.timerContainer}>
+                    <View className="flex-1 px-5">
+                        <View className="flex-row items-center justify-center py-4">
                             <Clock size={20} color="#fbbf24" />
-                            <Text style={styles.timerText}>{timeLeft}s</Text>
+                            <Text className="text-2xl font-bold text-yellow-500 ml-2">
+                                {timeLeft}s
+                            </Text>
                         </View>
 
-                        <View style={styles.statsRow}>
-                            <View style={styles.statBox}>
-                                <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Correct</Text>
-                                <Text style={[styles.statNumber, { color: colors.success }]}>{correctWords}</Text>
+                        <View className="flex-row justify-center gap-6 mb-6">
+                            <View className="items-center">
+                                <Text style={{ color: colors.textSecondary }} className="text-xs uppercase tracking-widest">
+                                    Correct
+                                </Text>
+                                <Text style={{ color: colors.success }} className="text-3xl font-bold">
+                                    {correctWords}
+                                </Text>
                             </View>
-                            <View style={styles.statBox}>
-                                <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Wrong</Text>
-                                <Text style={[styles.statNumber, { color: colors.danger }]}>{incorrectWords}</Text>
+                            <View className="items-center">
+                                <Text style={{ color: colors.textSecondary }} className="text-xs uppercase tracking-widest">
+                                    Wrong
+                                </Text>
+                                <Text style={{ color: colors.danger }} className="text-3xl font-bold">
+                                    {incorrectWords}
+                                </Text>
                             </View>
                         </View>
 
-                        <View style={[styles.wordDisplayContainer, { backgroundColor: colors.card }]}>
-                            <View style={styles.wordsPreview}>
+                        <View style={{ backgroundColor: colors.card }} className="rounded-2xl p-6 mb-6 min-h-[100px] justify-center">
+                            <View className="flex-row flex-wrap justify-center">
                                 {words.slice(currentWordIndex, currentWordIndex + 5).map((word, i) => (
                                     <Text
                                         key={i}
                                         style={[
-                                            styles.previewWord,
-                                            { color: i === 0 ? colors.text : colors.textSecondary + '80' },
-                                            i === 0 && styles.currentWord
+                                            {
+                                                fontSize: 24,
+                                                fontFamily: 'monospace',
+                                                fontWeight: i === 0 ? 'bold' : 'normal',
+                                                color: i === 0 ? colors.text : colors.textSecondary + '80'
+                                            }
                                         ]}
                                     >
                                         {i === 0 ? (
@@ -246,7 +269,12 @@ export default function TypingTestScreen() {
                         <TextInput
                             ref={inputRef}
                             testID="typing-input"
-                            style={[styles.textInput, { backgroundColor: colors.card, color: colors.text, borderColor: colors.border }]}
+                            style={{
+                                backgroundColor: colors.card,
+                                color: colors.text,
+                                borderColor: colors.border
+                            }}
+                            className="rounded-2xl p-5 text-xl text-center border-2 border-solid"
                             value={inputValue}
                             onChangeText={handleInputChange}
                             autoCapitalize="none"
@@ -259,33 +287,49 @@ export default function TypingTestScreen() {
 
             case 'result':
                 return (
-                    <View style={styles.mainContent}>
-                        <View style={styles.centerBox}>
+                    <View className="flex-1 px-5">
+                        <View className="flex-1 justify-center items-center px-5">
                             <Trophy size={80} color="#fbbf24" />
-                            <Text style={[styles.resultWpm, { color: colors.text }]}>{wpm} WPM</Text>
-                            <Text style={[styles.resultAccuracy, { color: colors.textSecondary }]}>{accuracy}% Accuracy</Text>
+                            <Text style={{ color: colors.text }} className="text-[64px] font-bold mt-4">
+                                {wpm} WPM
+                            </Text>
+                            <Text style={{ color: colors.textSecondary }} className="text-2xl mt-2">
+                                {accuracy}% Accuracy
+                            </Text>
 
-                            <View style={styles.resultStats}>
-                                <View style={styles.resultStatItem}>
-                                    <Text style={[styles.resultStatLabel, { color: colors.textSecondary }]}>Correct</Text>
-                                    <Text style={[styles.resultStatValue, { color: colors.success }]}>{correctWords}</Text>
+                            <View className="flex-row gap-10 mt-6">
+                                <View className="items-center">
+                                    <Text style={{ color: colors.textSecondary }} className="text-sm uppercase tracking-widest">
+                                        Correct
+                                    </Text>
+                                    <Text style={{ color: colors.success }} className="text-[32px] font-bold">
+                                        {correctWords}
+                                    </Text>
                                 </View>
-                                <View style={styles.resultStatItem}>
-                                    <Text style={[styles.resultStatLabel, { color: colors.textSecondary }]}>Wrong</Text>
-                                    <Text style={[styles.resultStatValue, { color: colors.danger }]}>{incorrectWords}</Text>
+                                <View className="items-center">
+                                    <Text style={{ color: colors.textSecondary }} className="text-sm uppercase tracking-widest">
+                                        Wrong
+                                    </Text>
+                                    <Text style={{ color: colors.danger }} className="text-[32px] font-bold">
+                                        {incorrectWords}
+                                    </Text>
                                 </View>
                             </View>
 
                             {highScore && wpm >= highScore && (
-                                <View style={styles.newRecordBadge}>
+                                <View className="flex-row items-center bg-yellow-500/20 px-4 py-2 rounded-xl mt-4 border border-yellow-500">
                                     <Trophy size={16} color="#fbbf24" />
-                                    <Text style={styles.newRecordText}>New Personal Best!</Text>
+                                    <Text className="text-yellow-500 font-bold ml-2">New Personal Best!</Text>
                                 </View>
                             )}
 
-                            <TouchableOpacity style={[styles.primaryButton, { backgroundColor: colors.primary }]} onPress={startGame}>
+                            <TouchableOpacity
+                                style={{ backgroundColor: colors.primary }}
+                                className="px-8 py-4 rounded-xl mt-6 flex-row items-center shadow-lg elevation-4"
+                                onPress={startGame}
+                            >
                                 <RotateCcw size={20} color="#fff" style={{ marginRight: 8 }} />
-                                <Text style={styles.buttonText}>Try Again</Text>
+                                <Text className="text-white text-lg font-bold">Try Again</Text>
                             </TouchableOpacity>
                         </View>
                     </View>
@@ -294,16 +338,20 @@ export default function TypingTestScreen() {
     };
 
     return (
-        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-            <View style={styles.header}>
-                <TouchableOpacity style={[styles.backButton, { backgroundColor: colors.card }]} onPress={() => router.back()}>
+        <SafeAreaView style={{ backgroundColor: colors.background }} className="flex-1">
+            <View className="flex-row justify-between items-center px-5 h-[60px]">
+                <TouchableOpacity
+                    style={{ backgroundColor: colors.card }}
+                    className="w-10 h-10 rounded-full justify-center items-center"
+                    onPress={() => router.back()}
+                >
                     <ChevronLeft color={colors.text} size={24} />
                 </TouchableOpacity>
-                <View style={styles.headerStats}>
+                <View className="flex-row">
                     {highScore !== undefined && (
-                        <View style={styles.statItem}>
+                        <View className="flex-row items-center bg-yellow-500/10 px-3 py-1.5 rounded-2xl border border-yellow-500/30">
                             <Trophy size={14} color="#fbbf24" />
-                            <Text style={styles.statValue}>Best: {highScore} WPM</Text>
+                            <Text className="text-yellow-500 text-sm font-bold ml-1.5">Best: {highScore} WPM</Text>
                         </View>
                     )}
                 </View>
@@ -313,188 +361,3 @@ export default function TypingTestScreen() {
         </SafeAreaView>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-    header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-        height: 60,
-    },
-    backButton: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    headerStats: {
-        flexDirection: 'row',
-    },
-    statItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: 'rgba(251, 191, 36, 0.1)',
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        borderRadius: 16,
-        borderWidth: 1,
-        borderColor: 'rgba(251, 191, 36, 0.3)',
-    },
-    statValue: {
-        color: '#fbbf24',
-        fontSize: 14,
-        fontWeight: 'bold',
-        marginLeft: 6,
-    },
-    mainContent: {
-        flex: 1,
-        paddingHorizontal: 20,
-    },
-    centerBox: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-    },
-    mainTitle: {
-        fontSize: 32,
-        fontWeight: 'bold',
-        marginTop: 24,
-        textAlign: 'center',
-    },
-    description: {
-        fontSize: 18,
-        textAlign: 'center',
-        marginTop: 12,
-        lineHeight: 26,
-    },
-    primaryButton: {
-        paddingHorizontal: 32,
-        paddingVertical: 16,
-        borderRadius: 16,
-        marginTop: 24,
-        flexDirection: 'row',
-        alignItems: 'center',
-        shadowColor: '#8b5cf6',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-        elevation: 4,
-    },
-    buttonText: {
-        color: '#fff',
-        fontSize: 18,
-        fontWeight: 'bold',
-    },
-    countdownText: {
-        fontSize: 120,
-        fontWeight: 'bold',
-    },
-    countdownHint: {
-        fontSize: 24,
-        marginTop: 16,
-    },
-    timerContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 16,
-    },
-    timerText: {
-        fontSize: 24,
-        fontWeight: 'bold',
-        color: '#fbbf24',
-        marginLeft: 8,
-    },
-    statsRow: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        gap: 24,
-        marginBottom: 24,
-    },
-    statBox: {
-        alignItems: 'center',
-    },
-    statLabel: {
-        fontSize: 12,
-        textTransform: 'uppercase',
-        letterSpacing: 1,
-    },
-    statNumber: {
-        fontSize: 28,
-        fontWeight: 'bold',
-    },
-    wordDisplayContainer: {
-        borderRadius: 16,
-        padding: 24,
-        marginBottom: 24,
-        minHeight: 100,
-        justifyContent: 'center',
-    },
-    wordsPreview: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        justifyContent: 'center',
-    },
-    previewWord: {
-        fontSize: 24,
-        fontFamily: 'monospace',
-    },
-    currentWord: {
-        fontWeight: 'bold',
-    },
-    textInput: {
-        borderRadius: 16,
-        padding: 20,
-        fontSize: 20,
-        textAlign: 'center',
-        borderWidth: 2,
-    },
-    resultWpm: {
-        fontSize: 64,
-        fontWeight: 'bold',
-        marginTop: 16,
-    },
-    resultAccuracy: {
-        fontSize: 24,
-        marginTop: 8,
-    },
-    resultStats: {
-        flexDirection: 'row',
-        gap: 40,
-        marginTop: 24,
-    },
-    resultStatItem: {
-        alignItems: 'center',
-    },
-    resultStatLabel: {
-        fontSize: 14,
-        textTransform: 'uppercase',
-        letterSpacing: 1,
-    },
-    resultStatValue: {
-        fontSize: 32,
-        fontWeight: 'bold',
-    },
-    newRecordBadge: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: 'rgba(251, 191, 36, 0.2)',
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        borderRadius: 12,
-        marginTop: 16,
-        borderWidth: 1,
-        borderColor: '#fbbf24',
-    },
-    newRecordText: {
-        color: '#fbbf24',
-        fontWeight: 'bold',
-        marginLeft: 8,
-    },
-});

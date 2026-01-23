@@ -31,6 +31,29 @@ jest.mock('../../context/ScoreContext', () => ({
     ScoreProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
+jest.mock('../../context/ThemeContext', () => ({
+    useTheme: () => ({
+        colors: {
+            background: '#0f172a',
+            text: '#f8fafc',
+            textSecondary: '#94a3b8',
+            card: '#1e293b',
+            border: '#334155',
+            primary: '#3b82f6',
+            success: '#22c55e',
+            danger: '#ef4444',
+            warning: '#f59e0b',
+            iconBackground: 'rgba(59, 130, 246, 0.2)',
+            inputBackground: '#0f172a',
+        },
+        isDark: true,
+    }),
+}));
+
+jest.mock('react-native-safe-area-context', () => ({
+    SafeAreaView: ({ children }: any) => children,
+}));
+
 describe('ReactionTimeScreen', () => {
     beforeEach(() => {
         jest.useFakeTimers();
@@ -50,7 +73,7 @@ describe('ReactionTimeScreen', () => {
 
     it('transitions to ready state on press', () => {
         const { getByText, getByTestId } = render(<ReactionTimeScreen />);
-        const touchArea = getByText('Reaction Time Test').parent.parent; // Finding the touchable
+        const touchArea = getByTestId('main-touch-area');
 
         fireEvent.press(touchArea);
 
@@ -58,8 +81,8 @@ describe('ReactionTimeScreen', () => {
     });
 
     it('shows too soon if pressed during ready state', () => {
-        const { getByText } = render(<ReactionTimeScreen />);
-        const touchArea = getByText('Reaction Time Test').parent.parent;
+        const { getByText, getByTestId } = render(<ReactionTimeScreen />);
+        const touchArea = getByTestId('main-touch-area');
 
         fireEvent.press(touchArea); // Start
         expect(getByText('Wait for green...')).toBeTruthy();
@@ -79,8 +102,8 @@ describe('ReactionTimeScreen', () => {
             return endTime; // finishTest
         });
 
-        const { getByText } = render(<ReactionTimeScreen />);
-        const touchArea = getByText('Reaction Time Test').parent.parent;
+        const { getByText, getByTestId } = render(<ReactionTimeScreen />);
+        const touchArea = getByTestId('main-touch-area');
 
         fireEvent.press(touchArea); // Start
 
@@ -98,8 +121,8 @@ describe('ReactionTimeScreen', () => {
     });
 
     it('shows too slow if no tap within 5 seconds of go state', () => {
-        const { getByText } = render(<ReactionTimeScreen />);
-        const touchArea = getByText('Reaction Time Test').parent.parent;
+        const { getByText, getByTestId } = render(<ReactionTimeScreen />);
+        const touchArea = getByTestId('main-touch-area');
 
         fireEvent.press(touchArea); // Start
 
@@ -126,8 +149,8 @@ describe('ReactionTimeScreen', () => {
             .mockReturnValueOnce(1000) // setStartTime
             .mockReturnValueOnce(1250); // finishTest
 
-        const { getByText } = render(<ReactionTimeScreen />);
-        const touchArea = getByText('Reaction Time Test').parent.parent;
+        const { getByText, getByTestId } = render(<ReactionTimeScreen />);
+        const touchArea = getByTestId('main-touch-area');
 
         fireEvent.press(touchArea); // Start
 

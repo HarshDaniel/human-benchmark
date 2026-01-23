@@ -50,9 +50,9 @@ function AuthenticatedApp() {
     // Show loading indicator while checking auth or restoring session
     if (!isNavigationReady || !isInitialized) {
         return (
-            <View style={[styles.loadingContainer, { backgroundColor: colors.background }]}>
+            <View style={{ backgroundColor: colors.background }} className="flex-1 justify-center items-center">
                 <ActivityIndicator size="large" color={colors.primary} />
-                <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading...</Text>
+                <Text style={{ color: colors.textSecondary }} className="mt-4 text-base">Loading...</Text>
             </View>
         );
     }
@@ -60,9 +60,9 @@ function AuthenticatedApp() {
     // Show loading indicator during sign in/sign up
     if (isLoading) {
         return (
-            <View style={[styles.loadingContainer, { backgroundColor: colors.background }]}>
+            <View style={{ backgroundColor: colors.background }} className="flex-1 justify-center items-center">
                 <ActivityIndicator size="large" color={colors.primary} />
-                <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Authenticating...</Text>
+                <Text style={{ color: colors.textSecondary }} className="mt-4 text-base">Authenticating...</Text>
             </View>
         );
     }
@@ -130,17 +130,3 @@ export default function RootLayout() {
         </QueryClientProvider>
     );
 }
-
-const styles = StyleSheet.create({
-    loadingContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    loadingText: {
-        marginTop: 16,
-        fontSize: 16,
-    },
-});
-
-

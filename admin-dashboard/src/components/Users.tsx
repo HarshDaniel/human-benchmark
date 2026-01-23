@@ -286,7 +286,7 @@ export default function Users({ onBack, onLogout }: UsersProps) {
     };
 
     return (
-        <div className="max-w-6xl mx-auto p-6 bg-slate-900 min-h-screen text-white">
+        <div className="w-full p-6 bg-slate-900 min-h-screen text-white">
             {editingUser && (
                 <EditUserModal
                     user={editingUser}

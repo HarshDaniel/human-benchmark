@@ -52,8 +52,8 @@ export default function LeaderboardScreen() {
                 return <Award size={24} color="#cd7f32" />;
             default:
                 return (
-                    <View style={[styles.rankNumber, { backgroundColor: colors.card }]}>
-                        <Text style={[styles.rankNumberText, { color: colors.textSecondary }]}>{rank}</Text>
+                    <View style={{ backgroundColor: colors.card }} className="w-7 h-7 rounded-full justify-center items-center">
+                        <Text style={{ color: colors.textSecondary }} className="text-sm font-bold">{rank}</Text>
                     </View>
                 );
         }
@@ -64,46 +64,44 @@ export default function LeaderboardScreen() {
 
         return (
             <View style={[
-                styles.leaderboardItem,
                 { backgroundColor: colors.card },
                 isCurrentUser && {
                     backgroundColor: colors.primary + '15',
                     borderColor: colors.primary,
                     borderWidth: 1
                 }
-            ]}>
-                <View style={styles.rankContainer}>{getRankIcon(item.rank)}</View>
-                <View style={styles.userInfo}>
+            ]} className="flex-row items-center rounded-xl p-4 mb-2">
+                <View className="w-10 items-center">{getRankIcon(item.rank)}</View>
+                <View className="flex-1 ml-3">
                     <Text style={[
-                        styles.username,
                         { color: colors.text },
                         isCurrentUser && { color: colors.primary }
-                    ]}>
+                    ]} className="text-base font-semibold">
                         {item.username}
                         {isCurrentUser && ' (You)'}
                     </Text>
                 </View>
-                <Text style={[styles.score, { color: selectedGame.color }]}>{formatScore(item.score)}</Text>
+                <Text style={{ color: selectedGame.color }} className="text-base font-bold">{formatScore(item.score)}</Text>
             </View>
         );
     };
 
     return (
-        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-            <View style={styles.header}>
+        <SafeAreaView style={{ backgroundColor: colors.background }} className="flex-1">
+            <View className="flex-row items-center justify-center py-4 gap-3">
                 <Trophy size={28} color="#fbbf24" />
-                <Text style={[styles.title, { color: colors.text }]}>Leaderboards</Text>
+                <Text style={{ color: colors.text }} className="text-3xl font-bold">Leaderboards</Text>
             </View>
 
-            <View style={styles.gameSelector}>
+            <View className="flex-row px-4 gap-2 mb-4">
                 {GAMES.map((game) => (
                     <TouchableOpacity
                         key={game.id}
                         style={[
-                            styles.gameTab,
                             { backgroundColor: colors.card },
                             selectedGame.id === game.id && { backgroundColor: game.color + '30', borderColor: game.color },
                         ]}
+                        className="flex-1 flex-col items-center justify-center py-3 px-2 rounded-xl border border-transparent gap-1"
                         onPress={() => setSelectedGame(game)}
                     >
                         <game.icon
@@ -111,11 +109,8 @@ export default function LeaderboardScreen() {
                             color={selectedGame.id === game.id ? game.color : colors.textSecondary}
                         />
                         <Text
-                            style={[
-                                styles.gameTabText,
-                                { color: colors.textSecondary },
-                                selectedGame.id === game.id && { color: game.color },
-                            ]}
+                            style={{ color: selectedGame.id === game.id ? game.color : colors.textSecondary }}
+                            className="text-xs font-semibold"
                         >
                             {game.name}
                         </Text>
@@ -123,142 +118,32 @@ export default function LeaderboardScreen() {
                 ))}
             </View>
 
-            <View style={styles.content}>
+            <View className="flex-1 px-4">
                 {isLoading ? (
-                    <View style={styles.loadingContainer}>
+                    <View className="flex-1 justify-center items-center gap-3">
                         <ActivityIndicator size="large" color={selectedGame.color} />
-                        <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading leaderboard...</Text>
+                        <Text style={{ color: colors.textSecondary }} className="text-base">Loading leaderboard...</Text>
                     </View>
                 ) : error ? (
-                    <View style={styles.errorContainer}>
-                        <Text style={[styles.errorText, { color: colors.danger }]}>Failed to load leaderboard</Text>
+                    <View className="flex-1 justify-center items-center">
+                        <Text style={{ color: colors.danger }} className="text-base">Failed to load leaderboard</Text>
                     </View>
                 ) : leaderboard && leaderboard.length > 0 ? (
                     <FlatList
                         data={leaderboard}
                         renderItem={renderItem}
                         keyExtractor={(item) => `${item.rank}-${item.username}`}
-                        contentContainerStyle={styles.listContent}
+                        contentContainerStyle={{ paddingBottom: 20 }}
                         showsVerticalScrollIndicator={false}
                     />
                 ) : (
-                    <View style={styles.emptyContainer}>
+                    <View className="flex-1 justify-center items-center gap-3">
                         <selectedGame.icon size={48} color={colors.textSecondary} />
-                        <Text style={[styles.emptyText, { color: colors.textSecondary }]}>No scores yet</Text>
-                        <Text style={[styles.emptySubtext, { color: colors.textSecondary }]}>Be the first to play!</Text>
+                        <Text style={{ color: colors.textSecondary }} className="text-lg font-semibold">No scores yet</Text>
+                        <Text style={{ color: colors.textSecondary }} className="text-sm">Be the first to play!</Text>
                     </View>
                 )}
             </View>
         </SafeAreaView>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-    header: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 16,
-        gap: 12,
-    },
-    title: {
-        fontSize: 28,
-        fontWeight: 'bold',
-    },
-    gameSelector: {
-        flexDirection: 'row',
-        paddingHorizontal: 16,
-        gap: 8,
-        marginBottom: 16,
-    },
-    gameTab: {
-        flex: 1,
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 12,
-        paddingHorizontal: 8,
-        borderRadius: 12,
-        borderWidth: 1,
-        borderColor: 'transparent',
-        gap: 4,
-    },
-    gameTabText: {
-        fontSize: 12,
-        fontWeight: '600',
-    },
-    content: {
-        flex: 1,
-        paddingHorizontal: 16,
-    },
-    loadingContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        gap: 12,
-    },
-    loadingText: {
-        fontSize: 16,
-    },
-    errorContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    errorText: {
-        fontSize: 16,
-    },
-    emptyContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        gap: 12,
-    },
-    emptyText: {
-        fontSize: 18,
-        fontWeight: '600',
-    },
-    emptySubtext: {
-        fontSize: 14,
-    },
-    listContent: {
-        paddingBottom: 20,
-    },
-    leaderboardItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderRadius: 12,
-        padding: 16,
-        marginBottom: 8,
-    },
-    rankContainer: {
-        width: 40,
-        alignItems: 'center',
-    },
-    rankNumber: {
-        width: 28,
-        height: 28,
-        borderRadius: 14,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    rankNumberText: {
-        fontSize: 14,
-        fontWeight: 'bold',
-    },
-    userInfo: {
-        flex: 1,
-        marginLeft: 12,
-    },
-    username: {
-        fontSize: 16,
-        fontWeight: '600',
-    },
-    score: {
-        fontSize: 16,
-        fontWeight: 'bold',
-    },
-});
