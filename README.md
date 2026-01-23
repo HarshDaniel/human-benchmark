@@ -1,7 +1,6 @@
 # Human Benchmark
 
-A comprehensive application for benchmarking human cognitive abilities, consisting of a mobile app, an admin dashboard, and a backend server.
-
+A comprehensive application for benchmarking human cognitive abilities.
 ## Project Structure
 
 This monorepo contains three main components:
