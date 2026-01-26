@@ -1,7 +1,6 @@
 # Human Benchmark
 
-A comprehensive application for benchmarking human cognitive abilities, consisting of a mobile app, an admin dashboard, and a backend server.
-
+A comprehensive application for benchmarking human cognitive abilities.
 ## Project Structure
 
 This monorepo contains three main components:
@@ -14,7 +13,7 @@ This monorepo contains three main components:
 
 - **Mobile App**: React Native, Expo, Expo Router, React Native Reanimated.
 - **Admin Dashboard**: React, Vite, TailwindCSS, Chart.js.
-- **Server**: NestJS, TypeORM, SQLite, Passport (JWT).
+- **Server**: NestJS, TypeORM, Postgres, Passport (JWT).
 
 ## Features
 
@@ -41,7 +40,7 @@ Follow these instructions to set up and run the project locally.
 ### Prerequisites
 
 - Node.js (v18 or later recommended)
-- npm or yarn
+- npm 
 - Expo Go (for running the mobile app on a physical device)
 
 ### Installation & Running
