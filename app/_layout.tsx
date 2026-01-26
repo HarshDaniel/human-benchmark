@@ -12,9 +12,8 @@ import { ThemeProvider, useTheme } from '../context/ThemeContext';
 // Prevent splash screen from auto-hiding
 SplashScreen.preventAutoHideAsync();
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-
-const queryClient = new QueryClient();
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
+import { queryClient, persister } from '../utils/queryClient';
 
 function AuthenticatedApp() {
     const { user, isLoading, isInitialized } = useAuth();
@@ -117,7 +116,7 @@ function AuthenticatedApp() {
 
 export default function RootLayout() {
     return (
-        <QueryClientProvider client={queryClient}>
+        <PersistQueryClientProvider client={queryClient} persistOptions={{ persister }}>
             <ThemeProvider>
                 <AuthProvider>
                     <ScoreProvider>
@@ -127,6 +126,6 @@ export default function RootLayout() {
                     </ScoreProvider>
                 </AuthProvider>
             </ThemeProvider>
-        </QueryClientProvider>
+        </PersistQueryClientProvider>
     );
 }
