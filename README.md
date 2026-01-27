@@ -11,9 +11,9 @@ This monorepo contains three main components:
 
 ## Tech Stack
 
-- **Mobile App**: React Native, Expo, Expo Router, React Native Reanimated.
+- **Mobile App**: React Native, Expo, Expo Router, React Native Reanimated, TanStack Query (offline caching).
 - **Admin Dashboard**: React, Vite, TailwindCSS, Chart.js.
-- **Server**: NestJS, TypeORM, Postgres, Passport (JWT).
+- **Server**: NestJS, TypeORM, Postgres, Passport (JWT), Redis (caching).
 
 ## Features
 
@@ -23,6 +23,8 @@ This monorepo contains three main components:
 - **Visual Memory Test**: Remember patterns of tiles.
 - **Typing Test**: Check your typing speed and accuracy.
 - **User Accounts**: Track your scores and progress.
+- **Performance Analytics**: Visual graphs to track your progress over time with expand/collapse capabilities.
+- **Offline Support**: Client-side caching for seamless experience.
 
 ### Admin Dashboard
 - **User Management**: Administer user accounts.
@@ -30,7 +32,8 @@ This monorepo contains three main components:
 
 ### Server
 - **Authentication**: Secure JWT-based authentication.
-- **Data Persistence**: SQLite database with TypeORM for managing users and scores.
+- **Data Persistence**: Postgres database with TypeORM for managing users and scores.
+- **Caching**: Redis-based caching for high performance.
 - **API**: RESTful API endpoints for the client applications.
 
 ## Getting Started
