@@ -1,4 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
 import { Score } from './score.entity';
@@ -15,11 +17,14 @@ export class ScoresService {
         @InjectRepository(Score)
         private scoresRepository: Repository<Score>,
         private dataSource: DataSource,
+        @Inject(CACHE_MANAGER) private cacheManager: Cache,
     ) { }
 
     async submitScore(scoreData: Partial<Score>): Promise<Score> {
         const score = this.scoresRepository.create(scoreData);
-        return this.scoresRepository.save(score);
+        const savedScore = await this.scoresRepository.save(score);
+        await this.cacheManager.del(`leaderboard:${scoreData.gameId}`);
+        return savedScore;
     }
 
     async getUserScores(username: string): Promise<Score[]> {
@@ -54,6 +59,11 @@ export class ScoresService {
     }
 
     async getLeaderboard(gameId: string): Promise<LeaderboardEntry[]> {
+        const cacheKey = `leaderboard:${gameId}`;
+        const cached = await this.cacheManager.get<LeaderboardEntry[]>(cacheKey);
+        if (cached) {
+            return cached;
+        }
         // For reaction: lower times are better
         // For others: higher scores are better
         const higherIsBetter = ['memory', 'visual', 'typing', 'aim'].includes(gameId);
@@ -69,10 +79,13 @@ export class ScoresService {
             LIMIT 10
         `, [gameId]);
 
-        return results.map((row: any, index: number) => ({
+        const leaderboard = results.map((row: any, index: number) => ({
             rank: index + 1,
             username: row.username,
             score: row.score,
         }));
+
+        await this.cacheManager.set(cacheKey, leaderboard, 60 * 1000); // Cache for 1 minute
+        return leaderboard;
     }
 }
