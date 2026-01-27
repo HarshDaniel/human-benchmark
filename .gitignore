@@ -41,3 +41,9 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Docker 
+.dockerignore
+Dockerfile
+docker-compose.yml
+
