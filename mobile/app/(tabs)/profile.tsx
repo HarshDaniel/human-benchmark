@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { useScores } from '../../context/ScoreContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useAlert } from '../../context/AlertContext';
 import { User, Mail, Calendar, Trophy, Edit2, Save, X, LogOut, Lock, ChevronDown, ChevronUp, Trash2, Moon, Sun, Smartphone } from 'lucide-react-native';
 import { API_URL } from '../../constants/Config';
 
@@ -11,6 +12,7 @@ export default function ProfileScreen() {
     const { user, signOut, getAuthHeaders } = useAuth();
     const { scores, highScores } = useScores();
     const { themeMode, setThemeMode, colors, isDark } = useTheme();
+    const { showAlert } = useAlert();
     const [email, setEmail] = useState('');
     const [createdAt, setCreatedAt] = useState<number | null>(null);
     const [isEditing, setIsEditing] = useState(false);
@@ -47,11 +49,11 @@ export default function ProfileScreen() {
             } else {
                 const errorData = await response.json();
                 console.error('Profile fetch failed:', errorData);
-                Alert.alert('Error', `Failed to load profile: ${errorData.error || 'Unknown error'}`);
+                showAlert('Error', `Failed to load profile: ${errorData.error || 'Unknown error'}`);
             }
         } catch (error: any) {
             console.error('Failed to load profile:', error);
-            Alert.alert('Error', `Cannot connect to server: ${error.message}`);
+            showAlert('Error', `Cannot connect to server: ${error.message}`);
         }
     };
 
@@ -69,12 +71,12 @@ export default function ProfileScreen() {
             if (response.ok) {
                 setEmail(editedEmail);
                 setIsEditing(false);
-                Alert.alert('Success', 'Email updated successfully');
+                showAlert('Success', 'Email updated successfully');
             } else {
-                Alert.alert('Error', 'Failed to update email');
+                showAlert('Error', 'Failed to update email');
             }
         } catch (error) {
-            Alert.alert('Error', 'Cannot connect to server');
+            showAlert('Error', 'Cannot connect to server');
         } finally {
             setIsLoading(false);
         }
@@ -89,12 +91,12 @@ export default function ProfileScreen() {
         if (!user) return;
 
         if (!currentPassword || !newPassword || !confirmNewPassword) {
-            Alert.alert('Error', 'Please fill in all fields');
+            showAlert('Error', 'Please fill in all fields');
             return;
         }
 
         if (newPassword !== confirmNewPassword) {
-            Alert.alert('Error', 'New passwords do not match');
+            showAlert('Error', 'New passwords do not match');
             return;
         }
 
@@ -110,16 +112,16 @@ export default function ProfileScreen() {
             const data = await response.json();
 
             if (response.ok) {
-                Alert.alert('Success', 'Password updated successfully');
+                showAlert('Success', 'Password updated successfully');
                 setShowPasswordChange(false);
                 setCurrentPassword('');
                 setNewPassword('');
                 setConfirmNewPassword('');
             } else {
-                Alert.alert('Error', data.error || 'Failed to update password');
+                showAlert('Error', data.error || 'Failed to update password');
             }
         } catch (error) {
-            Alert.alert('Error', 'Cannot connect to server');
+            showAlert('Error', 'Cannot connect to server');
         } finally {
             setIsLoading(false);
         }
@@ -135,11 +137,11 @@ export default function ProfileScreen() {
         if (!user) return;
 
         if (!deletePassword) {
-            Alert.alert('Error', 'Please enter your password to confirm deletion');
+            showAlert('Error', 'Please enter your password to confirm deletion');
             return;
         }
 
-        Alert.alert(
+        showAlert(
             'Delete Account',
             'Are you absolutely sure? This action cannot be undone. All your data will be permanently deleted.',
             [
@@ -160,13 +162,14 @@ export default function ProfileScreen() {
                             const data = await response.json();
 
                             if (response.ok) {
-                                Alert.alert('Account Deleted', 'Your account has been permanently deleted.');
-                                await signOut();
+                                showAlert('Account Deleted', 'Your account has been permanently deleted.', [
+                                    { text: 'OK', onPress: async () => await signOut() }
+                                ]);
                             } else {
-                                Alert.alert('Error', data.error || 'Failed to delete account');
+                                showAlert('Error', data.error || 'Failed to delete account');
                             }
                         } catch (error) {
-                            Alert.alert('Error', 'Cannot connect to server');
+                            showAlert('Error', 'Cannot connect to server');
                         } finally {
                             setIsLoading(false);
                             setDeletePassword('');

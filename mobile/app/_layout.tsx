@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 
 import { ScoreProvider } from '../context/ScoreContext';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
+import { AlertProvider } from '../context/AlertContext';
 
 // Prevent splash screen from auto-hiding
 SplashScreen.preventAutoHideAsync();
@@ -118,13 +119,15 @@ export default function RootLayout() {
     return (
         <PersistQueryClientProvider client={queryClient} persistOptions={{ persister }}>
             <ThemeProvider>
-                <AuthProvider>
-                    <ScoreProvider>
-                        <ErrorBoundary>
-                            <AuthenticatedApp />
-                        </ErrorBoundary>
-                    </ScoreProvider>
-                </AuthProvider>
+                <AlertProvider>
+                    <AuthProvider>
+                        <ScoreProvider>
+                            <ErrorBoundary>
+                                <AuthenticatedApp />
+                            </ErrorBoundary>
+                        </ScoreProvider>
+                    </AuthProvider>
+                </AlertProvider>
             </ThemeProvider>
         </PersistQueryClientProvider>
     );
