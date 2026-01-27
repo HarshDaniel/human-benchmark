@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, LayoutAnimation, Platform, UIManager } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AuthProvider, useAuth } from '../../context/AuthContext';
@@ -13,6 +13,39 @@ export default function WelcomeScreen() {
     const router = useRouter();
     const { scores, getHighScoresForUser } = useScores();
     const { colors } = useTheme();
+
+    // Enable LayoutAnimation on Android
+    if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+        UIManager.setLayoutAnimationEnabledExperimental(true);
+    }
+
+    const [collapsedStates, setCollapsedStates] = React.useState<Record<string, boolean>>({});
+
+    const toggleCollapse = (id: string) => {
+        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+        setCollapsedStates(prev => ({
+            ...prev,
+            [id]: !prev[id]
+        }));
+    };
+
+    const expandAll = () => {
+        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+        const newStates: Record<string, boolean> = {};
+        benchmarkItems.forEach(item => {
+            newStates[item.id] = false;
+        });
+        setCollapsedStates(newStates);
+    };
+
+    const collapseAll = () => {
+        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+        const newStates: Record<string, boolean> = {};
+        benchmarkItems.forEach(item => {
+            newStates[item.id] = true;
+        });
+        setCollapsedStates(newStates);
+    };
 
     const benchmarkItems = [
         {
@@ -99,11 +132,22 @@ export default function WelcomeScreen() {
                 </View>
 
                 <View className="mt-2.5">
-                    <View className="flex-row justify-between items-center mb-4 mt-2.5">
-                        <Text style={{ color: colors.text }} className="text-xl font-bold">Performance Summary</Text>
-                        <TouchableOpacity onPress={() => router.push('/(tabs)/history')}>
-                            <Text style={{ color: colors.primary }} className="text-sm font-semibold">Full History</Text>
-                        </TouchableOpacity>
+                    <View className="mb-4 mt-2.5">
+                        <View className="flex-row justify-between items-center mb-2">
+                            <Text style={{ color: colors.text }} className="text-xl font-bold">Performance Summary</Text>
+                            <TouchableOpacity onPress={() => router.push('/(tabs)/history')}>
+                                <Text style={{ color: colors.primary }} className="text-sm font-semibold">Full History</Text>
+                            </TouchableOpacity>
+                        </View>
+                        <View className="flex-row justify-end items-center gap-2">
+                            <TouchableOpacity onPress={expandAll}>
+                                <Text style={{ color: colors.primary }} className="text-xs font-semibold">Expand All</Text>
+                            </TouchableOpacity>
+                            <Text style={{ color: colors.textSecondary }} className="text-xs">|</Text>
+                            <TouchableOpacity onPress={collapseAll}>
+                                <Text style={{ color: colors.primary }} className="text-xs font-semibold">Collapse All</Text>
+                            </TouchableOpacity>
+                        </View>
                     </View>
 
                     {benchmarkItems.some(item => scores.some(s => s.gameId === item.id)) ? (
@@ -146,6 +190,8 @@ export default function WelcomeScreen() {
                                             gameId={item.id}
                                             color={item.color}
                                             unit={item.unit}
+                                            isCollapsed={!!collapsedStates[item.id]}
+                                            onToggle={() => toggleCollapse(item.id)}
                                         />
                                     </View>
                                 );

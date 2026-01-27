@@ -9,6 +9,8 @@ interface PerformanceGraphProps {
     gameId: string;
     color: string;
     unit: string;
+    isCollapsed: boolean;
+    onToggle: () => void;
 }
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -19,15 +21,9 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
     UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-export default function PerformanceGraph({ gameId, color, unit }: PerformanceGraphProps) {
+export default function PerformanceGraph({ gameId, color, unit, isCollapsed, onToggle }: PerformanceGraphProps) {
     const { scores } = useScores();
     const { colors, isDark } = useTheme();
-    const [isCollapsed, setIsCollapsed] = useState(false);
-
-    const toggleCollapse = useCallback(() => {
-        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-        setIsCollapsed(!isCollapsed);
-    }, [isCollapsed]);
 
     const chartData = useMemo(() => {
         // Filter scores for this game
@@ -78,7 +74,7 @@ export default function PerformanceGraph({ gameId, color, unit }: PerformanceGra
         <View style={[styles.container, { borderTopColor: colors.border }]}>
             <TouchableOpacity
                 style={styles.header}
-                onPress={toggleCollapse}
+                onPress={onToggle}
                 activeOpacity={0.7}
             >
                 <View style={styles.headerLeft}>
