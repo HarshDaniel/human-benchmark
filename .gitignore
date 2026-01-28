@@ -46,4 +46,4 @@ yarn-error.*
 .dockerignore
 Dockerfile
 docker-compose.yml
-
+server/server.log
