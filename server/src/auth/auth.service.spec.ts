@@ -1,13 +1,13 @@
+import { describe, it, expect, beforeEach, mock } from 'bun:test';
 import { Test, TestingModule } from '@nestjs/testing';
 import { AuthService } from './auth.service';
 import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
-import * as bcrypt from 'bcryptjs';
 
-// Mock bcryptjs
-jest.mock('bcryptjs', () => ({
-    compare: jest.fn(),
-    hash: jest.fn(),
+// Mock bcryptjs module
+mock.module('bcryptjs', () => ({
+    compare: mock(),
+    hash: mock(),
 }));
 
 describe('AuthService', () => {
@@ -17,11 +17,11 @@ describe('AuthService', () => {
 
     beforeEach(async () => {
         usersService = {
-            findOne: jest.fn(),
-            create: jest.fn(),
+            findOne: mock(),
+            create: mock(),
         };
         jwtService = {
-            sign: jest.fn(),
+            sign: mock(),
         };
 
         const module: TestingModule = await Test.createTestingModule({
@@ -49,7 +49,9 @@ describe('AuthService', () => {
         it('should return user data if validation is successful', async () => {
             const user = { username: 'test', password: 'hashedPassword', id: 1 };
             usersService.findOne.mockResolvedValue(user);
-            (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+
+            const bcrypt = await import('bcryptjs');
+            (bcrypt.compare as any).mockResolvedValue(true);
 
             const result = await service.validateUser('test', 'password');
             expect(result).toEqual({ username: 'test', id: 1 });
@@ -58,7 +60,9 @@ describe('AuthService', () => {
         it('should return null if password does not match', async () => {
             const user = { username: 'test', password: 'hashedPassword', id: 1 };
             usersService.findOne.mockResolvedValue(user);
-            (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+
+            const bcrypt = await import('bcryptjs');
+            (bcrypt.compare as any).mockResolvedValue(false);
 
             const result = await service.validateUser('test', 'wrongpassword');
             expect(result).toBeNull();
@@ -91,7 +95,9 @@ describe('AuthService', () => {
         it('should register and return token', async () => {
             const newUser = { username: 'test', id: 1, isAdmin: false };
             usersService.create.mockResolvedValue(newUser);
-            (bcrypt.hash as jest.Mock).mockResolvedValue('hashedPassword');
+
+            const bcrypt = await import('bcryptjs');
+            (bcrypt.hash as any).mockResolvedValue('hashedPassword');
             jwtService.sign.mockReturnValue('token');
 
             const result = await service.register('test', 'test@example.com', 'password');

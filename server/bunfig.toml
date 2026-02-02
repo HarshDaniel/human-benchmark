@@ -1,0 +1,11 @@
+# Bun configuration for the server project
+
+[test]
+# Preload scripts before running tests (similar to Jest setupFiles)
+preload = ["./test-setup.ts"]
+
+# Root directory for tests
+root = "."
+
+# Timeout for tests in milliseconds
+timeout = 5000

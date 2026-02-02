@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
 import { UsersService } from '../users/users.service';
+import { CacheTTL, CacheKey } from '../common/cache.constants';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -13,16 +14,21 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         @Inject(CACHE_MANAGER) private cacheManager: Cache,
         private usersService: UsersService,
     ) {
+        const jwtSecret = configService.get<string>('JWT_SECRET');
+        if (!jwtSecret) {
+            throw new Error('JWT_SECRET environment variable is not set. Cannot start application.');
+        }
+
         super({
             jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
             ignoreExpiration: false,
-            secretOrKey: configService.get<string>('JWT_SECRET') || 'your_jwt_secret', // Fallback for safety similar to original
+            secretOrKey: jwtSecret,
         });
     }
 
     async validate(payload: any) {
         const userId = payload.sub;
-        const cacheKey = `user_session:${userId}`;
+        const cacheKey = CacheKey.userSession(userId);
 
         // Check cache
         const cachedUser = await this.cacheManager.get(cacheKey);
@@ -36,9 +42,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
             return null; // Or throw UnauthorizedException
         }
 
-        // Cache the result (e.g., 1 hour)
+        // Cache the result
         const { password, ...result } = user;
-        await this.cacheManager.set(cacheKey, result, 3600 * 1000); // 1 hour TTL (some stores use ms, some seconds, cache-manager v5 often ms)
+        await this.cacheManager.set(cacheKey, result, CacheTTL.USER_SESSION);
 
         return result;
     }

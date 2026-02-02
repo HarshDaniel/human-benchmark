@@ -25,13 +25,36 @@ export default function Login({ onLogin }: LoginProps) {
             const data = await response.json();
 
             if (response.ok) {
-                const payload = JSON.parse(atob(data.token.split('.')[1]));
-                if (!payload.isAdmin) {
-                    setError('Access denied. Admin privileges required.');
-                    return;
+                try {
+                    // Validate token format before parsing
+                    if (!data.token || typeof data.token !== 'string') {
+                        setError('Invalid token received from server');
+                        return;
+                    }
+
+                    const parts = data.token.split('.');
+                    if (parts.length !== 3) {
+                        setError('Invalid token format');
+                        return;
+                    }
+
+                    const payload = JSON.parse(atob(parts[1]));
+
+                    if (!payload || typeof payload !== 'object') {
+                        setError('Invalid token payload');
+                        return;
+                    }
+
+                    if (!payload.isAdmin) {
+                        setError('Access denied. Admin privileges required.');
+                        return;
+                    }
+
+                    setToken(data.token);
+                    onLogin();
+                } catch (error) {
+                    setError('Failed to validate token. Please try again.');
                 }
-                setToken(data.token);
-                onLogin();
             } else {
                 setError(data.error || 'Login failed');
             }

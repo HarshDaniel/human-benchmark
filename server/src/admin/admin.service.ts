@@ -1,8 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
 import { User } from '../users/user.entity';
 import { Score } from '../scores/score.entity';
+import { CacheKey } from '../common/cache.constants';
 import * as bcrypt from 'bcryptjs';
 
 @Injectable()
@@ -13,6 +16,7 @@ export class AdminService {
         @InjectRepository(Score)
         private scoresRepository: Repository<Score>,
         private dataSource: DataSource,
+        @Inject(CACHE_MANAGER) private cacheManager: Cache,
     ) { }
 
     async getStats() {
@@ -108,23 +112,33 @@ export class AdminService {
         let users, total;
         if (search) {
             users = await q(`
-                SELECT id, username, email, is_admin, created_at,
-                       (SELECT COUNT(*) FROM scores WHERE scores.username = users.username) as score_count
-                FROM users 
-                WHERE username LIKE $1 OR email LIKE $2
-                ORDER BY created_at DESC
+                SELECT u.id, u.username, u.email, u.is_admin, u.created_at,
+                       COALESCE(s.score_count, 0) as score_count
+                FROM users u
+                LEFT JOIN (
+                    SELECT username, COUNT(*)::int as score_count
+                    FROM scores
+                    GROUP BY username
+                ) s ON u.username = s.username
+                WHERE u.username LIKE $1 OR u.email LIKE $2
+                ORDER BY u.created_at DESC
                 LIMIT $3 OFFSET $4
             `, [`%${search}%`, `%${search}%`, limit, offset]);
             total = await q(`
-                SELECT COUNT(*) as count FROM users 
+                SELECT COUNT(*) as count FROM users
                 WHERE username LIKE $1 OR email LIKE $2
             `, [`%${search}%`, `%${search}%`]);
         } else {
             users = await q(`
-                SELECT id, username, email, is_admin, created_at,
-                       (SELECT COUNT(*) FROM scores WHERE scores.username = users.username) as score_count
-                FROM users 
-                ORDER BY created_at DESC
+                SELECT u.id, u.username, u.email, u.is_admin, u.created_at,
+                       COALESCE(s.score_count, 0) as score_count
+                FROM users u
+                LEFT JOIN (
+                    SELECT username, COUNT(*)::int as score_count
+                    FROM scores
+                    GROUP BY username
+                ) s ON u.username = s.username
+                ORDER BY u.created_at DESC
                 LIMIT $1 OFFSET $2
             `, [limit, offset]);
             total = await q('SELECT COUNT(*) as count FROM users');
@@ -144,9 +158,15 @@ export class AdminService {
     async getUserById(id: number) {
         const q = (sql: string, params: any[] = []) => this.dataSource.query(sql, params);
         const result = await q(`
-            SELECT id, username, email, is_admin, created_at,
-                   (SELECT COUNT(*) FROM scores WHERE scores.username = users.username) as score_count
-            FROM users WHERE id = $1
+            SELECT u.id, u.username, u.email, u.is_admin, u.created_at,
+                   COALESCE(s.score_count, 0) as score_count
+            FROM users u
+            LEFT JOIN (
+                SELECT username, COUNT(*)::int as score_count
+                FROM scores
+                GROUP BY username
+            ) s ON u.username = s.username
+            WHERE u.id = $1
         `, [id]);
         return result[0] || null;
     }
@@ -165,6 +185,8 @@ export class AdminService {
         const user = await this.usersRepository.findOne({ where: { id } });
         if (!user) throw new Error('User not found');
 
+        const oldUsername = user.username;
+
         // Check if new username is taken
         if (data.username && data.username !== user.username) {
             const existing = await this.usersRepository.findOne({
@@ -178,6 +200,12 @@ export class AdminService {
                 user.username,
             ]);
             user.username = data.username;
+
+            // Invalidate cache for old and new username
+            await Promise.all([
+                this.cacheManager.del(CacheKey.userHighscores(oldUsername)),
+                this.cacheManager.del(CacheKey.userHighscores(data.username)),
+            ]);
         }
 
         if (data.email !== undefined) {
@@ -188,7 +216,12 @@ export class AdminService {
             user.password = await bcrypt.hash(data.password, 10);
         }
 
-        return this.usersRepository.save(user);
+        const updatedUser = await this.usersRepository.save(user);
+
+        // Invalidate user session cache
+        await this.cacheManager.del(CacheKey.userSession(id));
+
+        return updatedUser;
     }
 
     async deleteUser(id: number) {
@@ -203,6 +236,13 @@ export class AdminService {
             await queryRunner.manager.delete(Score, { username: user.username });
             await queryRunner.manager.delete(User, { id });
             await queryRunner.commitTransaction();
+
+            // Invalidate all caches related to this user
+            await Promise.all([
+                this.cacheManager.del(CacheKey.userSession(id)),
+                this.cacheManager.del(CacheKey.userHighscores(user.username)),
+            ]);
+
             return user;
         } catch (err) {
             await queryRunner.rollbackTransaction();
@@ -216,7 +256,12 @@ export class AdminService {
         const user = await this.usersRepository.findOne({ where: { id } });
         if (!user) throw new Error('User not found');
         user.isAdmin = user.isAdmin ? 0 : 1;
-        return this.usersRepository.save(user);
+        const updatedUser = await this.usersRepository.save(user);
+
+        // Invalidate user session cache so admin status updates immediately
+        await this.cacheManager.del(CacheKey.userSession(id));
+
+        return updatedUser;
     }
 
     async resetUserProgress(id: number) {
@@ -224,6 +269,10 @@ export class AdminService {
         if (!user) throw new Error('User not found');
 
         const result = await this.scoresRepository.delete({ username: user.username });
+
+        // Invalidate user's high scores cache
+        await this.cacheManager.del(CacheKey.userHighscores(user.username));
+
         return { deletedCount: result.affected || 0 };
     }
 }

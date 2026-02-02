@@ -4,6 +4,7 @@ import type { Cache } from 'cache-manager';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
 import { Score } from './score.entity';
+import { CacheTTL, CacheKey } from '../common/cache.constants';
 
 export interface LeaderboardEntry {
     rank: number;
@@ -23,7 +24,15 @@ export class ScoresService {
     async submitScore(scoreData: Partial<Score>): Promise<Score> {
         const score = this.scoresRepository.create(scoreData);
         const savedScore = await this.scoresRepository.save(score);
-        await this.cacheManager.del(`leaderboard:${scoreData.gameId}`);
+
+        // Invalidate related caches
+        if (scoreData.gameId && scoreData.username) {
+            await Promise.all([
+                this.cacheManager.del(CacheKey.leaderboard(scoreData.gameId)),
+                this.cacheManager.del(CacheKey.userHighscores(scoreData.username)),
+            ]);
+        }
+
         return savedScore;
     }
 
@@ -36,36 +45,34 @@ export class ScoresService {
     }
 
     async getUserHighscores(username: string): Promise<Record<string, number>> {
-        const scores = await this.scoresRepository.find({ where: { username } });
+        // Use SQL aggregation instead of loading all scores into memory
+        const results = await this.dataSource.query(`
+            SELECT
+                "gameId",
+                CASE
+                    WHEN "gameId" IN ('memory', 'visual', 'typing', 'aim') THEN MAX(score)
+                    ELSE MIN(score)
+                END as score
+            FROM scores
+            WHERE username = $1
+            GROUP BY "gameId"
+        `, [username]);
+
         const highScores: Record<string, number> = {};
-
-        scores.forEach(s => {
-            // For memory, visual, typing, and aim: higher scores are better
-            // For reaction: lower times (ms) are better
-            const higherIsBetter = ['memory', 'visual', 'typing', 'aim'].includes(s.gameId);
-
-            if (highScores[s.gameId] === undefined) {
-                highScores[s.gameId] = s.score;
-            } else {
-                if (higherIsBetter) {
-                    if (s.score > highScores[s.gameId]) highScores[s.gameId] = s.score;
-                } else {
-                    // Lower is better (reaction)
-                    if (s.score < highScores[s.gameId]) highScores[s.gameId] = s.score;
-                }
-            }
+        results.forEach((row: any) => {
+            highScores[row.gameId] = row.score;
         });
+
         return highScores;
     }
 
     async getLeaderboard(gameId: string): Promise<LeaderboardEntry[]> {
-        const cacheKey = `leaderboard:${gameId}`;
+        const cacheKey = CacheKey.leaderboard(gameId);
         const cached = await this.cacheManager.get<LeaderboardEntry[]>(cacheKey);
         if (cached) {
-            console.log(`Cache HIT for key: ${cacheKey}`);
             return cached;
         }
-        console.log(`Cache MISS for key: ${cacheKey}`);
+
         // For reaction: lower times are better
         // For others: higher scores are better
         const higherIsBetter = ['memory', 'visual', 'typing', 'aim'].includes(gameId);
@@ -87,7 +94,7 @@ export class ScoresService {
             score: row.score,
         }));
 
-        await this.cacheManager.set(cacheKey, leaderboard, 60 * 1000); // Cache for 1 minute
+        await this.cacheManager.set(cacheKey, leaderboard, CacheTTL.LEADERBOARD);
         return leaderboard;
     }
 }

@@ -1,6 +1,6 @@
 import { Stack, useRouter, useSegments, useRootNavigationState } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View, ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { View, ActivityIndicator, StyleSheet, Text, LogBox } from 'react-native';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import ErrorBoundary from '../components/ErrorBoundary';
 import * as SplashScreen from 'expo-splash-screen';
@@ -9,6 +9,11 @@ import { StatusBar } from 'expo-status-bar';
 import { ScoreProvider } from '../context/ScoreContext';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { AlertProvider } from '../context/AlertContext';
+
+// Suppress known warnings
+LogBox.ignoreLogs([
+    'setLayoutAnimationEnabledExperimental is currently a no-op',
+]);
 
 // Prevent splash screen from auto-hiding
 SplashScreen.preventAutoHideAsync();

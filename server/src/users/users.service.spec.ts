@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, mock } from 'bun:test';
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from './users.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -11,23 +12,23 @@ describe('UsersService', () => {
 
     beforeEach(async () => {
         mockRepository = {
-            findOne: jest.fn(),
-            create: jest.fn(),
-            save: jest.fn(),
-            update: jest.fn(),
+            findOne: mock(),
+            create: mock(),
+            save: mock(),
+            update: mock(),
         };
 
         mockDataSource = {
-            createQueryRunner: jest.fn().mockReturnValue({
-                connect: jest.fn(),
-                startTransaction: jest.fn(),
-                commitTransaction: jest.fn(),
-                rollbackTransaction: jest.fn(),
-                release: jest.fn(),
+            createQueryRunner: mock(() => ({
+                connect: mock(),
+                startTransaction: mock(),
+                commitTransaction: mock(),
+                rollbackTransaction: mock(),
+                release: mock(),
                 manager: {
-                    delete: jest.fn(),
+                    delete: mock(),
                 },
-            }),
+            })),
         };
 
         const module: TestingModule = await Test.createTestingModule({

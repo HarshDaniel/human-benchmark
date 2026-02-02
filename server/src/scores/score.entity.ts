@@ -1,6 +1,10 @@
-import { Entity, Column, PrimaryColumn } from 'typeorm';
+import { Entity, Column, PrimaryColumn, Index } from 'typeorm';
 
 @Entity('scores')
+@Index(['username'])
+@Index(['gameId'])
+@Index(['username', 'gameId'])
+@Index(['gameId', 'score'])
 export class Score {
     @PrimaryColumn()
     id: string;

@@ -47,3 +47,6 @@ yarn-error.*
 Dockerfile
 docker-compose.yml
 server/server.log
+
+# Claude Code
+CLAUDE.md
