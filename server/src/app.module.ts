@@ -49,8 +49,8 @@ import { AdminModule } from './admin/admin.module';
       }),
     }),
     ServeStaticModule.forRoot({
-      rootPath: join(__dirname, '..', 'client'),
-      exclude: ['/api/(.*)'],
+      rootPath: process.env.CLIENT_PATH || join(process.cwd(), '..', 'admin-dashboard', 'dist', 'admin-dashboard', 'browser'),
+      exclude: ['/api/{*splat}'],
     }),
     UsersModule,
     AuthModule,

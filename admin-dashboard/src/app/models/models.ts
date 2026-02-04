@@ -1,4 +1,5 @@
-// API Types
+// API Types - migrated from React types.ts
+
 export interface User {
     id: number;
     username: string;

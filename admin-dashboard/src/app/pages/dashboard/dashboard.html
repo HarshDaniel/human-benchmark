@@ -1,0 +1,111 @@
+<div class="w-full p-6 bg-slate-900 min-h-screen text-white">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+        <h1 class="text-3xl font-bold">Admin Dashboard</h1>
+        <button
+            class="bg-red-500/20 text-red-500 hover:bg-red-500/30 px-4 py-2 rounded-xl font-semibold transition-colors"
+            (click)="logout.emit()">
+            Logout
+        </button>
+    </div>
+
+    @if (error) {
+    <div class="bg-red-500/15 border border-red-500 text-red-500 rounded-lg p-3 mb-4">{{ error }}</div>
+    }
+
+    @if (loading) {
+    <div class="flex flex-col items-center justify-center min-h-[400px] text-slate-400">
+        <div class="w-10 h-10 border-4 border-slate-600 border-t-blue-500 rounded-full animate-spin mb-4"></div>
+        <p>Loading dashboard...</p>
+    </div>
+    } @else {
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+        <div class="bg-slate-800 rounded-2xl p-6 text-center">
+            <div class="text-4xl font-bold text-blue-500 mb-1">{{ stats?.users || 0 }}</div>
+            <div class="text-sm text-slate-400">Total Users</div>
+        </div>
+        <div class="bg-slate-800 rounded-2xl p-6 text-center">
+            <div class="text-4xl font-bold text-blue-500 mb-1">{{ stats?.scores || 0 }}</div>
+            <div class="text-sm text-slate-400">Total Scores</div>
+        </div>
+        <div class="bg-slate-800 rounded-2xl p-6 text-center">
+            <div class="text-4xl font-bold text-blue-500 mb-1">{{ stats?.admins || 0 }}</div>
+            <div class="text-sm text-slate-400">Admins</div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <div class="bg-slate-800 rounded-2xl p-6 h-80">
+            <canvas #activityChart></canvas>
+        </div>
+        <div class="bg-slate-800 rounded-2xl p-6 h-80">
+            <canvas #popularityChart></canvas>
+        </div>
+    </div>
+
+    <!-- Navigation Card -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="bg-slate-800 rounded-2xl p-6 cursor-pointer border border-slate-700 hover:border-blue-500 hover:-translate-y-0.5 transition-all"
+            (click)="navigate.emit('users')">
+            <div class="text-lg font-bold mb-1">👥 User Management</div>
+            <div class="text-slate-400 text-sm">View, search, and manage users</div>
+        </div>
+    </div>
+
+    <!-- Game Statistics -->
+    <div class="bg-slate-800 rounded-2xl p-6 mb-4">
+        <h2 class="text-lg font-bold mb-4">Game Statistics</h2>
+        @for (game of stats?.gameStats || []; track game.gameId) {
+        <div class="flex justify-between items-center py-3 border-b border-slate-700 last:border-0">
+            <span class="capitalize font-medium">{{ game.gameId }}</span>
+            <div class="flex gap-6 text-sm">
+                <span class="text-blue-500 px-2 py-1 bg-blue-500/10 rounded">{{ game.plays }} plays</span>
+                <span class="text-slate-300">
+                    Avg: <span class="text-white font-medium">{{ game.avgScore | number:'1.0-0' }}</span>
+                </span>
+                @if (game.minScore !== null) {
+                <span class="text-slate-400">Best: {{ game.gameId === 'reaction' ? game.minScore : game.maxScore
+                    }}</span>
+                }
+            </div>
+        </div>
+        }
+        @if (!stats?.gameStats?.length) {
+        <p class="text-slate-500">No game data yet</p>
+        }
+    </div>
+
+    <!-- Top Performers & Recent Users -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-slate-800 rounded-2xl p-6">
+            <h2 class="text-lg font-bold mb-4">🏆 Top Performers</h2>
+            @for (p of stats?.topPerformers || []; track $index) {
+            <div class="flex justify-between items-center py-2 border-b border-slate-700 last:border-0">
+                <span class="capitalize text-slate-300">{{ p.gameId }}</span>
+                <div class="text-right">
+                    <div class="font-bold text-yellow-500">{{ p.score }}</div>
+                    <div class="text-xs text-slate-500">{{ p.username }}</div>
+                </div>
+            </div>
+            }
+            @if (!stats?.topPerformers?.length) {
+            <p class="text-slate-500">No records yet</p>
+            }
+        </div>
+
+        <div class="bg-slate-800 rounded-2xl p-6">
+            <h2 class="text-lg font-bold mb-4">Recent Users</h2>
+            @for (user of stats?.recentUsers || []; track $index) {
+            <div class="flex justify-between items-center py-3 border-b border-slate-700 last:border-0">
+                <span class="font-medium">{{ user.username }}</span>
+                <span class="text-slate-500 text-sm">{{ authService.formatDate(user.created_at) }}</span>
+            </div>
+            }
+            @if (!stats?.recentUsers?.length) {
+            <p class="text-slate-500">No users yet</p>
+            }
+        </div>
+    </div>
+    }
+</div>
