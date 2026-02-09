@@ -13,9 +13,15 @@ export default function AuthLayout() {
             }}
         >
             <Stack.Screen
-                name="login"
+                name="welcome"
                 options={{
                     animation: 'fade',
+                }}
+            />
+            <Stack.Screen
+                name="login"
+                options={{
+                    animation: 'slide_from_right',
                 }}
             />
             <Stack.Screen

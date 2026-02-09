@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { AuthProvider, useAuth } from '../../context/AuthContext';
 import { useScores } from '../../context/ScoreContext';
 import { useTheme } from '../../context/ThemeContext';
-import { LogOut, Zap, Brain, Eye, Type, Trophy, Clock } from 'lucide-react-native';
+import { LogOut, Zap, Brain, Eye, Type, Hash, Trophy, Clock } from 'lucide-react-native';
 import PerformanceGraph from '../../components/PerformanceGraph';
 
 export default function WelcomeScreen() {
@@ -87,6 +87,16 @@ export default function WelcomeScreen() {
             route: '/typing-test',
             highScore: getHighScoresForUser('typing'),
             unit: ' WPM'
+        },
+        {
+            id: 'chimp',
+            title: 'Chimp Test',
+            icon: <Hash size={24} color="#ec4899" />,
+            color: '#ec4899',
+            description: 'Are you smarter than a chimpanzee?',
+            route: '/chimp-test',
+            highScore: getHighScoresForUser('chimp'),
+            unit: ' levels'
         },
     ];
 

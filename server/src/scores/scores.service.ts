@@ -50,7 +50,7 @@ export class ScoresService {
             SELECT
                 "gameId",
                 CASE
-                    WHEN "gameId" IN ('memory', 'visual', 'typing', 'aim') THEN MAX(score)
+                    WHEN "gameId" IN ('memory', 'visual', 'typing', 'aim', 'chimp') THEN MAX(score)
                     ELSE MIN(score)
                 END as score
             FROM scores
@@ -75,7 +75,7 @@ export class ScoresService {
 
         // For reaction: lower times are better
         // For others: higher scores are better
-        const higherIsBetter = ['memory', 'visual', 'typing', 'aim'].includes(gameId);
+        const higherIsBetter = ['memory', 'visual', 'typing', 'aim', 'chimp'].includes(gameId);
         const orderDirection = higherIsBetter ? 'DESC' : 'ASC';
 
         // Get best score per user for this game

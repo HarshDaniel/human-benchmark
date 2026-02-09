@@ -6,6 +6,14 @@ import type { Stats } from '../../models/models';
 
 Chart.register(...registerables);
 
+const GAME_CONFIG: Record<string, { name: string; color: string; unit: string; lowerIsBetter: boolean }> = {
+  reaction: { name: 'Reaction Time', color: '#f59e0b', unit: 'ms', lowerIsBetter: true },
+  memory: { name: 'Memory Test', color: '#3b82f6', unit: 'levels', lowerIsBetter: false },
+  visual: { name: 'Visual Memory', color: '#8b5cf6', unit: 'levels', lowerIsBetter: false },
+  typing: { name: 'Typing Test', color: '#10b981', unit: 'WPM', lowerIsBetter: false },
+  chimp: { name: 'Chimp Test', color: '#ec4899', unit: 'levels', lowerIsBetter: false },
+};
+
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -27,7 +35,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private activityChart?: Chart;
   private popularityChart?: Chart;
 
+  gameConfig = GAME_CONFIG;
+
   constructor(public authService: AuthService, private cdr: ChangeDetectorRef) { }
+
+  getGameName(gameId: string): string {
+    return GAME_CONFIG[gameId]?.name || gameId;
+  }
+
+  getGameColor(gameId: string): string {
+    return GAME_CONFIG[gameId]?.color || '#94a3b8';
+  }
+
+  getGameUnit(gameId: string): string {
+    return GAME_CONFIG[gameId]?.unit || '';
+  }
+
+  isLowerBetter(gameId: string): boolean {
+    return GAME_CONFIG[gameId]?.lowerIsBetter ?? false;
+  }
 
   ngOnInit() {
     this.loadStats();
@@ -120,8 +146,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     this.activityChart = new Chart(this.activityChartRef.nativeElement, activityConfig);
 
-    const gameLabels = (this.stats.gamePopularity || []).map((g) => g.gameId);
+    const gameLabels = (this.stats.gamePopularity || []).map((g) => this.getGameName(g.gameId));
     const gameCounts = (this.stats.gamePopularity || []).map((g) => g.count);
+    const gameColors = (this.stats.gamePopularity || []).map((g) => this.getGameColor(g.gameId));
 
     const popularityConfig: ChartConfiguration = {
       type: 'doughnut',
@@ -130,7 +157,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         datasets: [
           {
             data: gameCounts,
-            backgroundColor: ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#ec4899'],
+            backgroundColor: gameColors,
             borderWidth: 0,
           },
         ],

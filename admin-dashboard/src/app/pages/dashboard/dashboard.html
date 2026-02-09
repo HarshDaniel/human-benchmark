@@ -58,15 +58,17 @@
         <h2 class="text-lg font-bold mb-4">Game Statistics</h2>
         @for (game of stats?.gameStats || []; track game.gameId) {
         <div class="flex justify-between items-center py-3 border-b border-slate-700 last:border-0">
-            <span class="capitalize font-medium">{{ game.gameId }}</span>
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full" [style.background]="getGameColor(game.gameId)"></span>
+                <span class="font-medium">{{ getGameName(game.gameId) }}</span>
+            </div>
             <div class="flex gap-6 text-sm">
-                <span class="text-blue-500 px-2 py-1 bg-blue-500/10 rounded">{{ game.plays }} plays</span>
+                <span class="px-2 py-1 rounded" [style.color]="getGameColor(game.gameId)" [style.background]="getGameColor(game.gameId) + '1A'">{{ game.plays }} plays</span>
                 <span class="text-slate-300">
-                    Avg: <span class="text-white font-medium">{{ game.avgScore | number:'1.0-0' }}</span>
+                    Avg: <span class="text-white font-medium">{{ game.avgScore | number:'1.0-0' }} {{ getGameUnit(game.gameId) }}</span>
                 </span>
                 @if (game.minScore !== null) {
-                <span class="text-slate-400">Best: {{ game.gameId === 'reaction' ? game.minScore : game.maxScore
-                    }}</span>
+                <span class="text-slate-400">Best: {{ isLowerBetter(game.gameId) ? game.minScore : game.maxScore }} {{ getGameUnit(game.gameId) }}</span>
                 }
             </div>
         </div>
@@ -82,9 +84,12 @@
             <h2 class="text-lg font-bold mb-4">🏆 Top Performers</h2>
             @for (p of stats?.topPerformers || []; track $index) {
             <div class="flex justify-between items-center py-2 border-b border-slate-700 last:border-0">
-                <span class="capitalize text-slate-300">{{ p.gameId }}</span>
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full" [style.background]="getGameColor(p.gameId)"></span>
+                    <span class="text-slate-300">{{ getGameName(p.gameId) }}</span>
+                </div>
                 <div class="text-right">
-                    <div class="font-bold text-yellow-500">{{ p.score }}</div>
+                    <div class="font-bold" [style.color]="getGameColor(p.gameId)">{{ p.score }} {{ getGameUnit(p.gameId) }}</div>
                     <div class="text-xs text-slate-500">{{ p.username }}</div>
                 </div>
             </div>

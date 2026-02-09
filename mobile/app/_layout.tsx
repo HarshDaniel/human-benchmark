@@ -44,7 +44,7 @@ function AuthenticatedApp() {
 
         // If no user and not in auth group, navigate to login with animation
         if (!user && !inAuthGroup) {
-            router.replace('/(auth)/login');
+            router.replace('/(auth)/welcome');
         }
         // If user exists and in auth group, navigate to main app with animation
         else if (user && inAuthGroup) {
@@ -110,6 +110,13 @@ function AuthenticatedApp() {
                 />
                 <Stack.Screen
                     name="typing-test"
+                    options={{
+                        animation: 'slide_from_bottom',
+                        presentation: 'card',
+                    }}
+                />
+                <Stack.Screen
+                    name="chimp-test"
                     options={{
                         animation: 'slide_from_bottom',
                         presentation: 'card',

@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useScores } from '../../context/ScoreContext';
 import { useTheme } from '../../context/ThemeContext';
-import { Zap, Brain, Eye, MousePointer2, Type, TrendingUp, Calendar } from 'lucide-react-native';
+import { Zap, Brain, Eye, MousePointer2, Type, Hash, TrendingUp, Calendar } from 'lucide-react-native';
 
 export default function HistoryScreen() {
     const { scores } = useScores();
@@ -30,6 +30,7 @@ export default function HistoryScreen() {
                             visual: { title: 'Visual Memory', icon: <Eye size={20} color="#10b981" />, unit: ' levels', bgColor: 'rgba(16, 185, 129, 0.1)' },
                             aim: { title: 'Aim Trainer', icon: <MousePointer2 size={20} color="#ef4444" />, unit: ' ms', bgColor: 'rgba(239, 68, 68, 0.1)' },
                             typing: { title: 'Typing Test', icon: <Type size={20} color="#8b5cf6" />, unit: ' WPM', bgColor: 'rgba(139, 92, 246, 0.1)' },
+                            chimp: { title: 'Chimp Test', icon: <Hash size={20} color="#ec4899" />, unit: ' levels', bgColor: 'rgba(236, 72, 153, 0.1)' },
                         };
                         const gameInfo = gameInfoMap[score.gameId as keyof typeof gameInfoMap] || { title: 'Unknown', icon: <Zap size={20} color="#f59e0b" />, unit: '', bgColor: 'rgba(245, 158, 11, 0.1)' };
 

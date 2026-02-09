@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
-import { Trophy, Medal, Award, Zap, Brain, Eye, Keyboard } from 'lucide-react-native';
+import { Trophy, Medal, Award, Zap, Brain, Eye, Keyboard, Hash } from 'lucide-react-native';
 import { API_URL } from '../../constants/Config';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -18,6 +18,7 @@ const GAMES = [
     { id: 'memory', name: 'Memory', icon: Brain, color: '#3b82f6', unit: 'level', lowerIsBetter: false },
     { id: 'visual', name: 'Visual', icon: Eye, color: '#8b5cf6', unit: 'level', lowerIsBetter: false },
     { id: 'typing', name: 'Typing', icon: Keyboard, color: '#10b981', unit: 'WPM', lowerIsBetter: false },
+    { id: 'chimp', name: 'Chimp', icon: Hash, color: '#ec4899', unit: 'level', lowerIsBetter: false },
 ];
 
 export default function LeaderboardScreen() {
@@ -93,7 +94,7 @@ export default function LeaderboardScreen() {
                 <Text style={{ color: colors.text }} className="text-3xl font-bold">Leaderboards</Text>
             </View>
 
-            <View className="flex-row px-4 gap-2 mb-4">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }} className="mb-4" style={{ flexGrow: 0 }}>
                 {GAMES.map((game) => (
                     <TouchableOpacity
                         key={game.id}
@@ -101,7 +102,7 @@ export default function LeaderboardScreen() {
                             { backgroundColor: colors.card },
                             selectedGame.id === game.id && { backgroundColor: game.color + '30', borderColor: game.color },
                         ]}
-                        className="flex-1 flex-col items-center justify-center py-3 px-2 rounded-xl border border-transparent gap-1"
+                        className="flex-col items-center justify-center py-3 px-4 rounded-xl border border-transparent gap-1"
                         onPress={() => setSelectedGame(game)}
                     >
                         <game.icon
@@ -116,7 +117,7 @@ export default function LeaderboardScreen() {
                         </Text>
                     </TouchableOpacity>
                 ))}
-            </View>
+            </ScrollView>
 
             <View className="flex-1 px-4">
                 {isLoading ? (
